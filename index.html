@@ -7,7 +7,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="versao-loja" content="20261230.8">
+<meta name="versao-loja" content="20261230.9">
 <meta name="description" content="Loja virtual com entrega em Palmeira dos Índios e região. Peça pelo celular e pague no Pix.">
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap');
@@ -211,6 +211,31 @@ input:focus,select:focus,textarea:focus{border-color:var(--dourado);box-shadow:0
 .btn-social-whats{background:#1faa55}
 .btn-social-insta{background:linear-gradient(45deg,#f9ce34,#ee2a7b,#6228d7)}
 .alerta-pedidos{background:linear-gradient(135deg,#c9a45c,#a87f3d);color:#fff;border-radius:18px;padding:17px 19px;font-weight:900;margin-bottom:14px;box-shadow:0 10px 26px rgba(168,127,61,.35)}
+
+/* ===== Correção v9: rolagem estável no celular, sem rastro/sobreposição =====
+   Causa: topo fixo translúcido com backdrop-filter + transições de escala
+   nos cartões/botões geravam ghosting (texto duplicado) ao rolar no Android.
+   Correção: topo sólido sem desfoque, nenhuma transição/animação de layout,
+   sombras leves e renderização estável. */
+.topo{position:sticky;top:0;z-index:40;background:#faf8f5;backdrop-filter:none;-webkit-backdrop-filter:none;border-bottom:1px solid var(--borda);box-shadow:none}
+.topo>div{min-width:0;flex:1}
+.topo h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topo small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.conta-btn{flex:none;padding:10px 14px}
+.carrinho-btn{flex:none;width:46px;height:46px}
+*,*::before,*::after{transition:none!important;animation:none!important}
+.produto:active,.btn:active{transform:none}
+.modal-fundo{backdrop-filter:none;-webkit-backdrop-filter:none}
+.produto,.cartao,.resumo div,.banner,.painel-hero{box-shadow:0 2px 10px rgba(60,48,30,.06)}
+.rodape-fixo{background:#faf8f5;border-top:1px solid var(--borda)}
+.botoes-sociais a{box-shadow:0 4px 14px rgba(16,24,40,.22)}
+.atendimento{display:block;margin:16px 0 4px}
+.atendimento .item{flex:none;min-width:0}
+.atendimento .linhas{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:6px}
+.atendimento .linhas span{font-weight:600;color:#4a4339}
+.atendimento .linhas a{font-weight:800;color:#1c7a45;text-decoration:none}
+.atendimento .linhas a.insta{color:#8a4b7a}
+img{max-width:100%}
 </style>
 </head>
 <body>
@@ -847,10 +872,12 @@ function aplicarTema(){
   $("bannerTitulo").textContent=s.bannerTitulo;$("bannerTexto").textContent=s.bannerTexto;
   $("logoLoja").innerHTML=s.logo?`<img src="${esc(s.logo)}" alt="">`:"🛍️";
   const at=$("atendimentoLoja");
-  if(at)at.innerHTML=`<div class="item"><b>🕐 Atendimento</b>${esc(s.horario||"Consulte o horário")}</div>
-    <div class="item"><b>🚚 Entrega local</b>Palmeira dos Índios e região</div>
-    ${s.whatsapp&&s.mostrarWhats!==false?`<a class="item" style="text-decoration:none" target="_blank" rel="noopener" href="${linkWhatsLoja("Olá, "+s.nome+"! Quero atendimento.")}"><b>💬 WhatsApp</b>Conversar com a loja</a>`:`<div class="item"><b>💬 Atendimento</b>Pelo WhatsApp da loja</div>`}
-    ${linkInstagramLoja()&&s.mostrarInstagram!==false?`<a class="item" style="text-decoration:none" target="_blank" rel="noopener" href="${esc(linkInstagramLoja())}"><b>📷 Instagram</b>Siga no Instagram</a>`:""}`;
+  if(at)at.innerHTML=`<div class="item"><b>🕐 Atendimento</b><div class="linhas">
+    <span>${esc(s.horario||"Consulte o horário")}</span>
+    <span>🚚 Entrega em Palmeira dos Índios e região</span>
+    ${s.whatsapp&&s.mostrarWhats!==false?`<a target="_blank" rel="noopener" href="${linkWhatsLoja("Olá, "+s.nome+"! Quero atendimento.")}">💬 Conversar no WhatsApp</a>`:""}
+    ${linkInstagramLoja()&&s.mostrarInstagram!==false?`<a class="insta" target="_blank" rel="noopener" href="${esc(linkInstagramLoja())}">📷 Siga no Instagram</a>`:""}
+    </div></div>`;
   $("rodapeLoja").textContent=s.nome+" • Entrega em Palmeira dos Índios e região"+(s.horario?" • "+s.horario:"");
   atualizarBotaoConta();}
 function mostrar(tela){
