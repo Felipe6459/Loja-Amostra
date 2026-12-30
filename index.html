@@ -7,7 +7,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="versao-loja" content="20261230.7">
+<meta name="versao-loja" content="20261230.8">
 <meta name="description" content="Loja virtual com entrega em Palmeira dos Índios e região. Peça pelo celular e pague no Pix.">
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap');
@@ -222,7 +222,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--dourado);box-shadow:0
 </header>
 <main>
   <section id="telaVitrine">
-    <div class="teste-banner oculto" id="bannerTeste">🧪 Modo de teste neste aparelho, sem banco conectado. Cadastro, compra e Pix funcionam aqui para testar; para valer de qualquer aparelho, ligue o Firebase grátis.</div>
+    <div class="teste-banner oculto" id="bannerTeste">🧪 Modo de teste neste aparelho. Cadastro, compra e Pix funcionam aqui para testar.</div>
     <div class="banner">
       <div class="selo">ENTREGA<br>LOCAL</div>
       <h2 id="bannerTitulo">Promoção da semana</h2>
@@ -239,7 +239,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--dourado);box-shadow:0
   <section id="telaPainel" class="oculto">
     <div id="admLogin"></div>
     <div id="admArea" class="oculto">
-      <div class="painel-hero"><span class="versao-tag">BANCO CONECTADO · FIREBASE</span><h2>Painel da sua loja</h2><p>Produtos, pedidos e acessos de lojistas em um só lugar.</p></div>
+      <div class="painel-hero"><h2>Painel da sua loja</h2><p>Produtos, pedidos e acessos de lojistas em um só lugar.</p></div>
       <button class="btn destaque oculto" id="btnLojasSistema" style="margin-bottom:12px" onclick="secaoAdm('sistema')">👑 Lojas do sistema — criar acesso de nova loja</button>
       <div class="painel-topo">
         <button class="btn" onclick="editarProduto()">+ Novo produto</button>
@@ -259,7 +259,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--dourado);box-shadow:0
 <div class="modal-fundo" id="modalFundo" onclick="if(event.target===this)fecharModal()">
   <div class="modal" id="modal"></div>
 </div>
-<script src="config.js?v=20261230.7"></script>
+<script src="config.js?v=20261230.8"></script>
 <script>
 "use strict";
 const $=id=>document.getElementById(id);
@@ -361,11 +361,16 @@ async function carregarLoja(slug,comPedidos){
     lojaMeta={slug,ativa:d.ativa!==false,donoUid:d.donoUid||"",donoEmail:d.donoEmail||""};
     DB={settings:{...semente().settings,...(d.settings||{})},orders:[]};
     for(const c of COLECOES){
-      const snap=await refLoja(slug).collection(c).get();
-      DB[c]=snap.docs.map(x=>({id:x.id,...x.data()}));}
+      try{
+        const snap=await refLoja(slug).collection(c).get();
+        DB[c]=snap.docs.map(x=>({id:x.id,...x.data()}));
+      }catch(e){DB[c]=[];console.warn("colecao",c,e&&e.code||e);}}
     if(comPedidos){
-      const snap=await refLoja(slug).collection("pedidos").orderBy("data","desc").limit(200).get();
-      DB.orders=snap.docs.map(x=>({id:x.id,...x.data()}));}
+      try{
+        const snap=await refLoja(slug).collection("pedidos").limit(200).get();
+        DB.orders=snap.docs.map(x=>({id:x.id,...x.data()}))
+          .sort((a,b)=>String(b.data||"").localeCompare(String(a.data||"")));
+      }catch(e){DB.orders=[];console.warn("pedidos",e&&e.code||e);}}
     return true;
   }
   const s=sistemaLocal(),l=s.lojas[slug];
@@ -422,8 +427,8 @@ async function entrar(email,senha){
     sessionStorage.setItem("sistema_usuario",email);
   }
   if(usuario.papel==="lojista")slugAtual=usuario.lojaSlug;
-  await carregarLoja(slugAtual,true);
-  if(ehSuper())await listarLojas();
+  try{await carregarLoja(slugAtual,true);}catch(e){DB=null;lojaMeta=null;console.warn(e);}
+  if(ehSuper()){try{await listarLojas();}catch(e){lojasSistema=[];console.warn(e);}}
   definirSecaoInicial();
   renderAdm();renderVitrine();}
 async function criarSuperLocal(email,senha){
@@ -442,8 +447,8 @@ async function restaurarSessao(){
     const d=doc.data();
     usuario={uid:u.uid,email:u.email,papel:d.papel,lojaSlug:d.lojaSlug||""};
     if(usuario.papel==="lojista")slugAtual=usuario.lojaSlug;
-    await carregarLoja(slugAtual,true);
-    if(ehSuper())await listarLojas();
+    try{await carregarLoja(slugAtual,true);}catch(e){DB=null;lojaMeta=null;console.warn(e);}
+    if(ehSuper()){try{await listarLojas();}catch(e){lojasSistema=[];console.warn(e);}}
   }else{
     const email=sessionStorage.getItem("sistema_usuario");
     if(!email)return;
@@ -451,15 +456,16 @@ async function restaurarSessao(){
     if(!u)return;
     usuario={uid:email,email,papel:u.papel,lojaSlug:u.lojaSlug||""};
     if(usuario.papel==="lojista")slugAtual=usuario.lojaSlug;
-    await carregarLoja(slugAtual,true);
-    if(ehSuper())await listarLojas();
+    try{await carregarLoja(slugAtual,true);}catch(e){DB=null;lojaMeta=null;console.warn(e);}
+    if(ehSuper()){try{await listarLojas();}catch(e){lojasSistema=[];console.warn(e);}}
   }
   if(usuario)definirSecaoInicial();}
 async function sairAdm(){
-  usuario=null;lojasSistema=[];
-  if(usaFirebase&&auth)await auth.signOut();
+  usuario=null;lojasSistema=[];secaoAtual="produtos";
+  try{if(usaFirebase&&auth)await auth.signOut();}catch(e){console.warn(e);}
   sessionStorage.removeItem("sistema_usuario");
-  await carregarLoja(slugify(params.get("loja")||"amostra")||"amostra",false);
+  try{await carregarLoja(slugify(params.get("loja")||"amostra")||"amostra",false);}
+  catch(e){DB=null;lojaMeta=null;console.warn(e);}
   renderAdm();renderVitrine();}
 
 /* ================= Dono do sistema: lojas e lojistas ================= */
@@ -506,22 +512,30 @@ async function criarLojaComLojista(nomeLoja,slug,email,senha){
   return slug;}
 async function criarLojaAmostra(){
   if(usaFirebase){
-    const existe=await refLoja("amostra").get();
-    if(existe.exists)throw new Error("slug-existe");
+    let existe=null;
+    try{existe=await refLoja("amostra").get();}catch(e){existe=null;}
+    if(existe&&existe.exists)return "ja-existe";
     const dados=semente();
     await refLoja("amostra").set({ativa:true,donoUid:usuario.uid,donoEmail:usuario.email,
       settings:dados.settings,criadoEm:new Date().toISOString()});
     for(const c of COLECOES)for(const item of dados[c])
       await refLoja("amostra").collection(c).doc(item.id).set(item);
   }
-  await listarLojas();}
+  try{await listarLojas();}catch(e){console.warn(e);}
+  return "criada";}
 async function alternarLoja(slug,ativa){
-  if(usaFirebase)await refLoja(slug).update({ativa});
-  else{const s=sistemaLocal();s.lojas[slug].ativa=ativa;salvarLocalSistema(s);}
-  if(slug===slugAtual&&lojaMeta)lojaMeta.ativa=ativa;
-  await listarLojas();renderAdm();}
+  try{
+    if(usaFirebase)await refLoja(slug).update({ativa});
+    else{const s=sistemaLocal();s.lojas[slug].ativa=ativa;salvarLocalSistema(s);}
+    if(slug===slugAtual&&lojaMeta)lojaMeta.ativa=ativa;
+    try{await listarLojas();}catch(e){console.warn(e);}
+    renderAdm();
+    msgAdm(ativa?"Loja reativada.":"Loja pausada. O cliente vê a loja como temporariamente indisponível.");
+  }catch(e){console.error(e);msgAdm("Não consegui mudar a loja agora. Confira a conexão e tente de novo.",true);}}
 async function abrirPainelDaLoja(slug){
-  await carregarLoja(slug,true);secaoAtual="produtos";renderAdm();renderVitrine();window.scrollTo(0,0);}
+  const ok=await carregarLoja(slug,true);
+  if(!ok)throw new Error("loja-nao-encontrada");
+  secaoAtual="produtos";renderAdm();renderVitrine();window.scrollTo(0,0);}
 function baseLoja(){let b=location.pathname.replace(/(index|painel)\.html$/,"");if(!b.endsWith("/"))b+="/";return location.origin+b;}
 function linkLoja(slug){return baseLoja()+"?loja="+slug;}
 function linkPainel(){return baseLoja()+"painel.html";}
@@ -629,7 +643,7 @@ async function abrirConta(){
      <div class="cartao login-cartao"><div class="login-icone">👤</div>
       <h3 class="centro" style="font-size:1.35rem">Minha conta</h3>
       <p class="mutado centro">Crie sua conta para acompanhar suas compras e comprar mais rápido.</p>
-      ${usaFirebase?"":`<div class="aviso">🧪 Modo de teste neste aparelho: a conta fica salva só aqui até ligar o Firebase.</div>`}
+      ${usaFirebase?"":`<div class="aviso">🧪 Modo de teste neste aparelho: a conta fica salva só aqui até ligar o banco de dados.</div>`}
       <label>Nome completo</label><input id="ctNome" autocomplete="name">
       <label>E-mail</label><input id="ctEmail" type="email" autocomplete="email">
       <label>Senha</label><input id="ctSenha" type="password" autocomplete="current-password">
@@ -1067,29 +1081,31 @@ function renderAdm(){
       ${semUsuarios?`<div class="aviso"><b>Primeiro acesso neste aparelho.</b> Crie o login do
         <b>dono do sistema</b> (você). Depois, dentro do Painel, você cria as lojas e o login
         de cada lojista. Isto é o modo de teste neste aparelho; para vender de verdade,
-        ligue o Firebase seguindo o README do repositório.</div>
+        ligue o banco de dados do sistema.</div>
         <label>Seu e-mail</label><input id="admEmail" type="email" autocomplete="username">
         <label>Criar senha</label><input id="admSenha" type="password" autocomplete="new-password">
         <label>Repetir a senha</label><input id="admSenha2" type="password" autocomplete="new-password">
         <div id="admMsg"></div>
         <button class="btn" style="margin-top:14px" onclick="primeiroAcesso()">Criar meu login e entrar</button>`
-      :`${usaFirebase?`<div class="aviso"><b>Banco conectado.</b> Entre com o e-mail e a senha criados no Firebase. <b>Primeiro acesso do dono do sistema:</b> primeiro crie o seu usuário no Firebase Authentication com a sua senha; depois os documentos iniciais do dono são criados no console com o seu UID. Só depois disso este login abre como dono do sistema e permite criar a loja de amostra e os acessos dos lojistas.</div>`:""}
+      :`
         <p class="mutado">Entre com o seu e-mail e a sua senha. Cada lojista só vê a própria loja.</p>
         <label>E-mail</label><input id="admEmail" type="email" autocomplete="username">
         <label>Senha</label><input id="admSenha" type="password" autocomplete="current-password">
         <div id="admMsg"></div>
         <button class="btn" style="margin-top:14px" onclick="entrarAdm()">Entrar no Painel</button>
         ${usaFirebase?`<button class="btn sec" style="margin-top:10px" onclick="esqueciSenha()">Esqueci minha senha</button>`:""}`}
-      <p class="mutado" style="margin-top:12px">${usaFirebase
-        ?"Banco conectado ao Firebase: cada loja tem login próprio e dados separados. A loja de amostra é criada pelo dono do sistema depois do primeiro login liberado."
-        :"Modo de teste neste aparelho, sem banco conectado."}</p>
+      <p class="mutado" style="margin-top:12px">Cada loja tem login próprio e dados separados.</p>
       </div>`;return;}
   if(!DB){
-    $("resumoAdm").innerHTML="";$("menuAdm").innerHTML="";
+    $("resumoAdm").innerHTML="";
+    const menuSemLoja=ehSuper()?[["sistema","👑 Lojas do sistema"],["produtos","🛍️ Produtos"],["loja","🏪 Minha loja"]]:[];
+    $("menuAdm").innerHTML=menuSemLoja.map(([k,n])=>
+      `<button class="${secaoAtual===k?"ativa":""}" onclick="secaoAdm('${k}')">${n}</button>`).join("");
+    if(ehSuper()&&secaoAtual==="sistema"){admSistema();return;}
+    const temAmostra=lojasSistema.some(l=>l.slug==="amostra");
     $("conteudoAdm").innerHTML=`<div class="cartao"><h3>Nenhuma loja aberta</h3>
-      ${ehSuper()?`<p class="mutado">Crie a loja de amostra para testar e mostrar aos lojistas,
-        ou crie a primeira loja de um cliente.</p>
-        <div class="acoes"><button class="btn" onclick="acaoCriarAmostra()">Criar loja de amostra</button>
+      ${ehSuper()?`<p class="mutado">${temAmostra?"A loja de amostra já existe. Abra ela para editar produtos e mostrar aos lojistas, ou crie a loja de um cliente.":"Crie a loja de amostra para testar e mostrar aos lojistas, ou crie a primeira loja de um cliente."}</p>
+        <div class="acoes"><button class="btn" onclick="acaoCriarAmostra()">${temAmostra?"Abrir loja de amostra":"Criar loja de amostra"}</button>
         <button class="btn sec" onclick="secaoAdm('sistema')">+ Nova loja de lojista</button></div>`
       :`<p class="mutado">A sua loja ainda não foi criada. Fale com o dono do sistema.</p>`}
       <div id="msgAdm"></div></div>`;
@@ -1112,9 +1128,16 @@ function renderAdm(){
     `<button class="${secaoAtual===k?"ativa":""}${k==="sistema"?" destaque-menu":""}" onclick="secaoAdm('${k}')">${n}</button>`).join("");
   ({produtos:admProdutos,loja:admLoja,entrega:admEntrega,cupons:admCupons,
     pedidos:admPedidos,sistema:admSistema,integracoes:admIntegracoes})[secaoAtual]();}
-function secaoAdm(k){secaoAtual=k;
+function secaoAdm(k){
+  if(!DB&&k!=="sistema"){
+    secaoAtual=k;renderAdm();
+    msgAdm(ehSuper()?'Primeiro abra ou crie uma loja. Toque em "Criar loja de amostra" ou em "Lojas do sistema" para criar o acesso de um lojista.':"A sua loja ainda não foi criada. Fale com o dono do sistema.",true);
+    return;}
+  secaoAtual=k;
   try{history.replaceState(null,"",k==="sistema"?"#lojas":"#painel");}catch(e){}
-  renderAdm();window.scrollTo(0,0);}
+  try{renderAdm();}catch(e){console.error(e);
+    $("conteudoAdm").innerHTML=`<div class="cartao"><div class="erro">Não consegui abrir esta parte do Painel. Toque em "Lojas do sistema" e tente de novo.</div><div id="msgAdm"></div></div>`;}
+  window.scrollTo(0,0);}
 async function primeiroAcesso(){
   const email=$("admEmail").value.trim(),senha=$("admSenha").value;
   if(!email.includes("@")||senha.length<6||senha!==$("admSenha2").value){
@@ -1124,7 +1147,7 @@ async function primeiroAcesso(){
 async function entrarAdm(){
   try{await entrar($("admEmail").value,$("admSenha").value);}
   catch(e){$("admMsg").innerHTML=`<div class="erro">${e.message==="sem-acesso"
-    ?"Este login existe, mas ainda não foi liberado como dono do sistema nem como lojista. Se você é o dono, falta criar os documentos iniciais no console do Firebase com o seu UID."
+    ?"Este login existe, mas ainda não foi liberado como dono do sistema nem como lojista. Fale com o dono do sistema para liberar o seu acesso."
     :"E-mail ou senha incorretos."}</div>`;}}
 async function esqueciSenha(){
   const email=$("admEmail").value.trim();
@@ -1132,13 +1155,30 @@ async function esqueciSenha(){
   try{await iniciarFirebase();await auth.sendPasswordResetEmail(email);
     $("admMsg").innerHTML=`<div class="ok">Enviamos um link para trocar a senha no seu e-mail.</div>`;}
   catch(e){$("admMsg").innerHTML=`<div class="erro">Não consegui enviar. Confira o e-mail.</div>`;}}
-function msgAdm(texto,erro){const el=$("msgAdm");if(el)el.innerHTML=
-  `<div class="${erro?"erro":"ok"}">${esc(texto)}</div>`;}
+function msgAdm(texto,erro){const el=$("msgAdm");if(el){el.innerHTML=
+  `<div class="${erro?"erro":"ok"}">${esc(texto)}</div>`;
+  el.scrollIntoView({behavior:"smooth",block:"center"});}}
 async function salvarComAviso(fn){try{await fn();renderVitrine();renderAdm();}
   catch(e){msgAdm("Não consegui salvar. Confira a conexão e tente de novo.",true);}}
 async function acaoCriarAmostra(){
-  try{await criarLojaAmostra();await abrirPainelDaLoja("amostra");}
-  catch(e){msgAdm(e.message==="slug-existe"?"A loja de amostra já existe.":"Não consegui criar a loja de amostra.",true);}}
+  msgAdm("Abrindo a loja de amostra, só um instante...");
+  try{
+    await criarLojaAmostra();
+    await abrirPainelDaLoja("amostra");
+    msgAdm("Loja de amostra aberta. Agora você pode editar produtos, preços e mostrar aos lojistas.");
+  }catch(e){
+    console.error(e);
+    const cod=String((e&&(e.code||e.message))||"");
+    msgAdm(cod.includes("permission")
+      ?"O banco não liberou criar ou abrir a loja de amostra com este login. Confira se você entrou como dono do sistema e tente de novo."
+      :cod.includes("network")||cod.includes("unavailable")
+      ?"Sem conexão com o banco agora. Confira a internet do celular e toque de novo."
+      :"Não consegui criar ou abrir a loja de amostra. Toque de novo; se continuar, me mande uma captura desta tela.",true);
+  }}
+async function acaoAbrirLoja(slug){
+  msgAdm("Abrindo a loja, só um instante...");
+  try{await abrirPainelDaLoja(slug);}
+  catch(e){console.error(e);msgAdm("Não consegui abrir esta loja agora. Confira a conexão e toque de novo.",true);}}
 function admSistema(){
   $("conteudoAdm").innerHTML=`<div id="msgAdm"></div>
    <div class="cartao"><h3>👑 Lojas do sistema</h3>
@@ -1154,7 +1194,7 @@ function admSistema(){
      <p class="mutado">Lojista: ${esc(l.donoEmail||"—")}</p>
      <p style="word-break:break-all"><b>Link da loja:</b> ${esc(linkLoja(l.slug))}</p>
      <div class="acoes">
-       <button class="btn pequeno" onclick="abrirPainelDaLoja('${l.slug}')">Abrir Painel dela</button>
+       <button class="btn pequeno" onclick="acaoAbrirLoja('${l.slug}')">Abrir Painel dela</button>
        <a href="${esc(linkLoja(l.slug))}" target="_blank" rel="noopener" style="flex:1;min-width:110px">
          <button class="btn sec pequeno">Ver vitrine</button></a>
        <button class="btn ${l.ativa?"perigo":""} pequeno"
@@ -1212,6 +1252,7 @@ async function apagarProduto(id){if(!confirm("Apagar este produto?"))return;
   DB.products=DB.products.filter(p=>p.id!==id);await salvarComAviso(()=>apagarItem("products",id));}
 let fotoEditando="";
 function editarProduto(id){
+  if(!DB){secaoAdm("produtos");return;}
   const p=DB.products.find(x=>x.id===id)||{id:"",nome:"",descricao:"",categoria:DB.categories[0]?.nome||"",
     preco:"",precoAntigo:"",estoque:10,foto:"",emoji:"🛍️",ativo:true};
   fotoEditando=p.foto||"";
@@ -1287,10 +1328,8 @@ function admLoja(){
    <label>Pedido mínimo (R$, 0 = sem mínimo)</label><input id="ljMinimo" inputmode="decimal" value="${s.pedidoMinimo||0}">
    <label><input type="checkbox" id="ljRetirada" style="width:auto" ${s.retirada?"checked":""}> Permitir retirada no local</label>
    <button class="btn" style="margin-top:16px" onclick="salvarLoja()">Salvar loja</button></div>
-   <div class="cartao"><h3>🗄️ Banco de dados</h3>
-   <p class="mutado">${usaFirebase
-     ?"Conectado ao Firebase. Cada lojista tem login próprio, só vê a própria loja e os próprios pedidos."
-     :"Modo de teste neste aparelho, sem banco conectado. Para vender para vários lojistas, ligue o Firebase (grátis) seguindo o passo a passo do README do repositório."}</p></div>`;}
+   <div class="cartao"><h3>🔒 Acesso e segurança</h3>
+   <p class="mutado">Cada lojista tem login próprio, só vê a própria loja e os próprios pedidos.</p></div>`;}
 async function salvarLoja(){
   DB.settings={...DB.settings,nome:$("ljNome").value.trim()||DB.settings.nome,
     logo:logoEditando||"",cor:$("ljCor").value,
@@ -1429,7 +1468,7 @@ function admPedidos(){
   const novos=DB.orders.filter(o=>o.status==="novo");
   $("conteudoAdm").innerHTML=`<div id="msgAdm"></div>
    ${novos.length?`<div class="alerta-pedidos">🔔 ${novos.length} ${novos.length===1?"pedido novo":"pedidos novos"} esperando! Confira endereço, itens e pagamento abaixo.</div>`:""}
-   ${usaFirebase?"":`<div class="aviso">🧪 Modo de teste neste aparelho: pedidos feitos neste celular aparecem aqui. Com o Firebase ligado, chegam de qualquer aparelho.</div>`}`
+   ${usaFirebase?"":`<div class="aviso">🧪 Modo de teste neste aparelho: pedidos feitos neste celular aparecem aqui. Com o banco ligado, chegam de qualquer aparelho.</div>`}`
    +(DB.orders.length?DB.orders.map(o=>`
    <div class="cartao ${o.status==="novo"?"pedido-novo":""}">
     <h3>${o.status==="novo"?'<span class="badge-novo">NOVO</span> ':""}${esc(o.cliente)} <span class="status">${STATUS[o.status]||esc(o.status)}</span></h3>
@@ -1466,6 +1505,9 @@ async function mudarStatusPedido(id,status){
     if(usaFirebase)await refLoja(slugAtual).collection("pedidos").doc(id).update({status});
     else persistirLocal();});}
 
+window.addEventListener("unhandledrejection",ev=>{
+  console.error(ev.reason);
+  if(MODO_PAINEL&&usuario)msgAdm("Algo não respondeu. Confira a conexão e toque de novo.",true);});
 /* ================= Início ================= */
 (async()=>{
   try{
