@@ -3,6 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 <meta name="robots" content="noindex, nofollow">
 <title>Painel da loja</title>
 <style>
@@ -20,10 +23,11 @@
   // onde o dono do sistema cria o acesso de cada nova loja.
   var q=new URLSearchParams(location.search);
   var secao=(q.get("secao")||"").toLowerCase();
-  var destino="index.html#painel";
+  var VERSAO="20261230.3";
+  var destino="index.html?v="+VERSAO+"#painel";
   if(location.hash==="#lojas"||location.hash==="#sistema"||secao==="lojas"||secao==="sistema")
-    destino="index.html?secao=lojas#painel";
-  else if(secao)destino="index.html?secao="+encodeURIComponent(secao)+"#painel";
+    destino="index.html?v="+VERSAO+"&secao=lojas#painel";
+  else if(secao)destino="index.html?v="+VERSAO+"&secao="+encodeURIComponent(secao)+"#painel";
   document.getElementById("quadroPainel").src=destino;
 </script>
 </body>

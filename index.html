@@ -4,6 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Loja Amostra</title>
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<meta name="versao-loja" content="20261230.3">
 <meta name="description" content="Loja virtual com entrega em Palmeira dos Índios e região. Peça pelo celular e pague no Pix.">
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap');
@@ -98,6 +102,27 @@ main{max-width:1020px;margin:0 auto;padding:16px}
 .oculto{display:none!important}
 .centro{text-align:center}
 .mutado{color:var(--muted)}
+
+/* Visual profissional v3 — mudança visível, estilo aplicativo */
+body{background:linear-gradient(180deg,#e8f3ec 0,#f3f5f7 340px)}
+.topo{background:linear-gradient(120deg,var(--cor2),var(--cor));color:#fff;border-bottom:0;box-shadow:0 8px 24px rgba(6,95,58,.28);padding:16px}
+.topo small{color:rgba(255,255,255,.88)} .aberto{color:#bbf7d0}
+.logo{background:rgba(255,255,255,.18);border:1.5px solid rgba(255,255,255,.35)}
+.carrinho-btn{background:#fff;border:0}
+main{padding:18px 16px}
+.banner{border-radius:28px;padding:34px 24px}
+.banner h2{font-size:2.25rem}
+.produto{border-radius:24px;border:0;box-shadow:0 8px 24px rgba(16,24,40,.10)}
+.cartao{border-radius:24px;border:0;box-shadow:0 8px 24px rgba(16,24,40,.08);padding:20px}
+.painel-hero{background:linear-gradient(130deg,#10231a,var(--cor2));color:#fff;border-radius:26px;padding:22px;margin-bottom:14px;box-shadow:var(--sombra2)}
+.painel-hero h2{font-size:1.45rem;font-weight:900;letter-spacing:-.02em}
+.painel-hero p{opacity:.88;font-weight:600;margin-top:5px}
+.versao-tag{display:inline-block;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);padding:4px 10px;border-radius:999px;font-size:.72rem;font-weight:900;margin-bottom:10px}
+.resumo div{border:0;border-radius:20px;box-shadow:0 8px 20px rgba(16,24,40,.08)}
+.menu-adm{grid-template-columns:repeat(3,1fr)}
+.menu-adm button{border:0;border-radius:18px;padding:16px 6px;box-shadow:0 6px 18px rgba(16,24,40,.08);font-size:.9rem}
+.menu-adm button.ativa{background:var(--cor);color:#fff}
+.btn.destaque{border-radius:20px}
 </style>
 </head>
 <body>
@@ -121,6 +146,7 @@ main{max-width:1020px;margin:0 auto;padding:16px}
   <section id="telaPainel" class="oculto">
     <div id="admLogin"></div>
     <div id="admArea" class="oculto">
+      <div class="painel-hero"><span class="versao-tag">VERSÃO NOVA · VISUAL PROFISSIONAL</span><h2>Painel da sua loja</h2><p>Produtos, pedidos e acessos de lojistas em um só lugar.</p></div>
       <button class="btn destaque oculto" id="btnLojasSistema" style="margin-bottom:12px" onclick="secaoAdm('sistema')">👑 Lojas do sistema — criar acesso de nova loja</button>
       <div class="painel-topo">
         <button class="btn" onclick="editarProduto()">+ Novo produto</button>
@@ -139,7 +165,7 @@ main{max-width:1020px;margin:0 auto;padding:16px}
 <div class="modal-fundo" id="modalFundo" onclick="if(event.target===this)fecharModal()">
   <div class="modal" id="modal"></div>
 </div>
-<script src="config.js"></script>
+<script src="config.js?v=20261230.3"></script>
 <script>
 "use strict";
 const $=id=>document.getElementById(id);
@@ -386,8 +412,9 @@ async function alternarLoja(slug,ativa){
   await listarLojas();renderAdm();}
 async function abrirPainelDaLoja(slug){
   await carregarLoja(slug,true);secaoAtual="produtos";renderAdm();renderVitrine();window.scrollTo(0,0);}
-function linkLoja(slug){return location.origin+location.pathname.replace(/painel\.html$/,"")+"?loja="+slug;}
-function linkPainel(){return location.origin+location.pathname.replace(/index\.html$/,"").replace(/\??.*$/,"")+"painel.html";}
+function baseLoja(){let b=location.pathname.replace(/(index|painel)\.html$/,"");if(!b.endsWith("/"))b+="/";return location.origin+b;}
+function linkLoja(slug){return baseLoja()+"?loja="+slug;}
+function linkPainel(){return baseLoja()+"painel.html";}
 
 /* ================= Vitrine ================= */
 function aplicarTema(){
