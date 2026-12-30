@@ -9,26 +9,32 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Painel da loja</title>
 <style>
-  html,body{margin:0;padding:0;height:100%;background:#faf8f5}
-  iframe{display:block;width:100%;height:100%;border:0}
+  html,body{margin:0;padding:0;height:100%;background:#faf8f5;font-family:system-ui,sans-serif}
+  .abrindo{display:grid;place-items:center;height:100%;color:#4a4339;font-weight:700}
 </style>
 </head>
 <body>
 <!-- Endereço do Painel: o mesmo link para o dono do sistema e para cada
      lojista. Cada login só enxerga a própria loja. A vitrine pública é o
-     index.html, sem botão de Painel. -->
-<iframe id="quadroPainel" title="Painel de ADM da loja"></iframe>
+     index.html, sem botão de Painel.
+     Correção v14: sem iframe. O iframe causava rolagem dupla, texto
+     fantasma ao rolar no Android e cache de versão antiga dentro do
+     quadro. Agora o Painel abre direto na página, sem quadro no meio. -->
+<div class="abrindo">Abrindo o Painel…</div>
 <script>
   // painel.html#lojas (ou ?secao=lojas) abre direto em "Lojas do sistema",
   // onde o dono do sistema cria o acesso de cada nova loja.
   var q=new URLSearchParams(location.search);
   var secao=(q.get("secao")||"").toLowerCase();
-  var VERSAO="20261230.13";
-  var destino="index.html?v="+VERSAO+"#painel";
+  var loja=q.get("loja")||"";
+  var VERSAO="20261230.14";
+  var destino="index.html?v="+VERSAO;
+  if(loja)destino+="&loja="+encodeURIComponent(loja);
   if(location.hash==="#lojas"||location.hash==="#sistema"||secao==="lojas"||secao==="sistema")
-    destino="index.html?v="+VERSAO+"&secao=lojas#painel";
-  else if(secao)destino="index.html?v="+VERSAO+"&secao="+encodeURIComponent(secao)+"#painel";
-  document.getElementById("quadroPainel").src=destino;
+    destino+="&secao=lojas#painel";
+  else if(secao)destino+="&secao="+encodeURIComponent(secao)+"#painel";
+  else destino+="#painel";
+  location.replace(destino);
 </script>
 </body>
 </html>
