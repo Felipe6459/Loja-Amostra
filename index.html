@@ -85,11 +85,7 @@ main{max-width:980px;margin:0 auto;padding:14px}
 <header class="topo">
   <div class="logo" id="logoLoja">🛍️</div>
   <div><h1 id="nomeLoja">Loja Amostra</h1><small id="horarioLoja"></small></div>
-  <nav class="abas">
-    <button id="abaVitrine" class="ativa" onclick="mostrar('vitrine')">🛍️ Vitrine</button>
-    <button id="abaPainel" onclick="mostrar('painel')">▦ Painel</button>
-  </nav>
-  <button class="carrinho-btn" onclick="abrirCarrinho()" aria-label="Carrinho">🛒<b id="qtdCarrinho" class="oculto">0</b></button>
+  <button class="carrinho-btn" id="btnCarrinho" onclick="abrirCarrinho()" aria-label="Carrinho">🛒<b id="qtdCarrinho" class="oculto">0</b></button>
 </header>
 
 <main>
@@ -215,12 +211,17 @@ function aplicarTema(){
   $("bannerTitulo").textContent=s.bannerTitulo;$("bannerTexto").textContent=s.bannerTexto;
   $("logoLoja").innerHTML=s.logo?`<img src="${esc(s.logo)}" alt="">`:"🛍️";
   $("rodapeLoja").textContent=s.nome+" • Entrega em Palmeira dos Índios e região"+(s.horario?" • "+s.horario:"");}
+/* Dois endereços: a vitrine pública (index.html, para divulgar aos clientes,
+   sem botão de Painel) e o Painel do dono (painel.html, protegido por login).
+   O painel.html abre esta página com #painel. */
+const MODO_PAINEL=location.hash==="#painel"||/painel\.html$/.test(location.pathname);
 function mostrar(tela){
+  if(tela==="painel"&&!MODO_PAINEL)tela="vitrine";
   $("telaVitrine").classList.toggle("oculto",tela!=="vitrine");
   $("telaPainel").classList.toggle("oculto",tela!=="painel");
-  $("abaVitrine").classList.toggle("ativa",tela==="vitrine");
-  $("abaPainel").classList.toggle("ativa",tela==="painel");
-  if(tela==="painel")renderAdm();window.scrollTo(0,0);}
+  $("btnCarrinho").classList.toggle("oculto",tela==="painel");
+  if(tela==="painel"){document.title="Painel de ADM — "+DB.settings.nome;renderAdm();}
+  window.scrollTo(0,0);}
 function fotoProduto(p){return p.foto?`<img src="${esc(p.foto)}" alt="${esc(p.nome)}">`:esc(p.emoji||"🛍️");}
 function renderVitrine(){
   aplicarTema();
@@ -608,7 +609,8 @@ function admPedidos(){
 async function mudarStatusPedido(id,status){
   const o=DB.orders.find(x=>x.id===id);if(!o)return;o.status=status;
   await salvarComAviso(()=>gravar("orders",o));}
-carregar().catch(()=>{aplicarTema();renderVitrine();});
+carregar().then(()=>mostrar(MODO_PAINEL?"painel":"vitrine"))
+ .catch(()=>{aplicarTema();renderVitrine();mostrar(MODO_PAINEL?"painel":"vitrine");});
 </script>
 </body>
 </html>

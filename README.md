@@ -10,9 +10,16 @@ desconto e pedidos com status.
 Os produtos, preços e bairros que vêm na loja são **de amostra**. Troque tudo
 no Painel.
 
+## Dois links: um para os clientes, um só do dono
+
+- **Loja para divulgar aos clientes:** https://felipe6459.github.io/Loja-Amostra/
+  É a vitrine pública, sem botão de Painel.
+- **Painel só do dono:** https://felipe6459.github.io/Loja-Amostra/painel.html
+  Não divulgue este link. Ele pede o login/senha do dono.
+
 ## Como o dono entra no Painel
 
-1. Abra a loja e toque em **Painel** (canto superior direito).
+1. Abra o link do Painel: https://felipe6459.github.io/Loja-Amostra/painel.html
 2. No primeiro acesso, crie a senha do dono e guarde bem.
 3. Pronto: botão verde **+ Novo produto**, seção **Minha loja**, **Entrega**,
    **Cupons** e **Pedidos**.
