@@ -7,7 +7,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="versao-loja" content="20261230.12">
+<meta name="versao-loja" content="20261230.13">
 <meta name="description" content="Loja virtual com entrega em Palmeira dos Índios e região. Peça pelo celular e pague no Pix.">
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
@@ -308,7 +308,7 @@ img{max-width:100%}
 <div class="modal-fundo" id="modalFundo" onclick="if(event.target===this)fecharModal()">
   <div class="modal" id="modal"></div>
 </div>
-<script src="config.js?v=20261230.12"></script>
+<script src="config.js?v=20261230.13"></script>
 <script>
 "use strict";
 const $=id=>document.getElementById(id);
@@ -1362,7 +1362,7 @@ function editarProduto(id){
   if(!DB){secaoAdm("produtos");return;}
   const p=DB.products.find(x=>x.id===id)||{id:"",nome:"",descricao:"",categoria:DB.categories[0]?.nome||"",
     preco:"",precoAntigo:"",estoque:10,foto:"",emoji:"🛍️",ativo:true};
-  fotoEditando=p.foto||"";
+  fotoEditando=p.foto||"";fotoPendente=null;fotoFalhou=false;
   abrirModal(`<button class="fechar" onclick="fecharModal()">✕</button>
    <h2>${id?"Editar produto":"Novo produto"}</h2>
    <label>Foto do produto</label>
@@ -1381,7 +1381,7 @@ function editarProduto(id){
    <label>Emoji (se não tiver foto)</label><input id="prEmoji" value="${esc(p.emoji||"🛍️")}" maxlength="4">
    <label><input type="checkbox" id="prAtivo" style="width:auto" ${p.ativo?"checked":""}> Produto ativo na vitrine</label>
    <div id="prMsg"></div>
-   <button class="btn" style="margin-top:14px" onclick="salvarProduto('${id||""}')">Salvar produto</button>`);}
+   <button class="btn" id="btnSalvarProduto" style="margin-top:14px" onclick="salvarProduto('${id||""}')">Salvar produto</button>`);}
 let fotoPendente=null,fotoFalhou=false;
 function lerFoto(input,prevId,aoLer,statusId){
   const arq=input.files&&input.files[0];if(!arq)return;
@@ -1422,27 +1422,38 @@ function lerFoto(input,prevId,aoLer,statusId){
       resolve();};
     img.src=urlObj;});
   return fotoPendente;}
+function comPrazo(promessa,ms,mensagem){
+  return Promise.race([promessa,new Promise((_,rej)=>setTimeout(()=>rej(new Error(mensagem||"demorou")),ms))]);}
 async function esperarFoto(){
-  if(fotoPendente){try{await fotoPendente;}catch(e){} fotoPendente=null;}
+  if(fotoPendente){
+    try{await comPrazo(fotoPendente,20000,"foto-demorou");}
+    catch(e){fotoFalhou=true;}
+    fotoPendente=null;}
   return !fotoFalhou;}
 async function salvarProduto(id){
-  const preco=parseFloat($("prPreco").value.replace(",","."));
+  const btn=$("btnSalvarProduto"),msg=$("prMsg");
+  const mostrar=(html)=>{if(msg){msg.innerHTML=html;msg.scrollIntoView({behavior:"smooth",block:"center"});}};
+  if(btn){btn.disabled=true;btn.textContent="⏳ Salvando...";}
+  mostrar(`<div class="aviso">⏳ Salvando produto, só um instante...</div>`);
+  const preco=parseFloat(($("prPreco").value||"").replace(",","."));
   if(!$("prNome").value.trim()||!(preco>0)){
-    $("prMsg").innerHTML=`<div class="erro">Preencha o nome e um preço válido.</div>`;return;}
+    mostrar(`<div class="erro">Preencha o nome do produto e um preço válido, por exemplo 25,00.</div>`);
+    if(btn){btn.disabled=false;btn.textContent="Salvar produto";}return;}
   if(!(await esperarFoto())){
-    $("prMsg").innerHTML=`<div class="erro">A foto escolhida não foi preparada. Escolha outra foto ou remova a foto antes de salvar — assim o produto não fica sem a foto que você queria.</div>`;return;}
+    mostrar(`<div class="erro">A foto escolhida não foi preparada ou demorou demais. Escolha outra foto, de preferência JPG ou PNG, espere aparecer "Foto pronta" e toque em Salvar de novo.</div>`);
+    if(btn){btn.disabled=false;btn.textContent="Salvar produto";}return;}
   const p={id:id||uid(),nome:$("prNome").value.trim(),descricao:$("prDesc").value.trim(),
     categoria:$("prCat").value,preco,
     precoAntigo:parseFloat($("prAntigo").value.replace(",","."))||0,
     estoque:parseInt($("prEstoque").value)||0,
     foto:fotoEditando,emoji:$("prEmoji").value||"🛍️",
     ativo:$("prAtivo").checked};
-  $("prMsg").innerHTML=`<div class="aviso">⏳ Salvando produto${p.foto?" com a foto":""}...</div>`;
+  mostrar(`<div class="aviso">⏳ Salvando produto${p.foto?" com a foto":""} no banco...</div>`);
   try{
-    await gravar("products",p);
+    await comPrazo(gravar("products",p),25000,"salvar-demorou");
     if(usaFirebase&&p.foto){
       /* confirma no banco que a foto foi gravada de verdade */
-      const conf=await refLoja(slugAtual).collection("products").doc(p.id).get();
+      const conf=await comPrazo(refLoja(slugAtual).collection("products").doc(p.id).get(),15000,"confirmar-demorou");
       const fotoGravada=conf.exists?(conf.data().foto||""):"";
       if(fotoGravada.length!==p.foto.length)throw new Error("foto-nao-gravou");}
     const i=DB.products.findIndex(x=>x.id===p.id);
@@ -1452,7 +1463,9 @@ async function salvarProduto(id){
     msgAdm(p.foto?"Produto salvo com a foto. Ela já aparece na vitrine.":"Produto salvo.");
   }catch(e){
     console.error(e);
-    $("prMsg").innerHTML=`<div class="erro">Não consegui salvar ${p.foto?"o produto com a foto":"o produto"} agora. Confira a internet e toque em Salvar de novo. Nada foi apagado e a foto continua escolhida aqui.</div>`;}}
+    const detalhe=(e&&e.message==="salvar-demorou")?" O banco demorou demais para responder.":"";
+    mostrar(`<div class="erro">Não consegui salvar ${p.foto?"o produto com a foto":"o produto"} agora.${detalhe} Confira a internet e toque em Salvar de novo. Nada foi apagado e a foto continua escolhida aqui.</div>`);
+    if(btn){btn.disabled=false;btn.textContent="Salvar produto";}}}
 let logoEditando=null;
 function admLoja(){
   const s=DB.settings;if(logoEditando===null)logoEditando=s.logo||"";
@@ -1477,11 +1490,15 @@ function admLoja(){
    <label><input type="checkbox" id="ljAceitaEntrega" style="width:auto" ${s.aceitaEntrega?"checked":""}> Aceitar pagar na entrega</label>
    <label>Pedido mínimo (R$, 0 = sem mínimo)</label><input id="ljMinimo" inputmode="decimal" value="${s.pedidoMinimo||0}">
    <label><input type="checkbox" id="ljRetirada" style="width:auto" ${s.retirada?"checked":""}> Permitir retirada no local</label>
-   <button class="btn" style="margin-top:16px" onclick="salvarLoja()">Salvar loja</button></div>
+   <button class="btn" id="btnSalvarLoja" style="margin-top:16px" onclick="salvarLoja()">Salvar loja</button></div>
    <div class="cartao"><h3>🔒 Acesso e segurança</h3>
    <p class="mutado">Cada lojista tem login próprio, só vê a própria loja e os próprios pedidos.</p></div>`;}
 async function salvarLoja(){
-  if(!(await esperarFoto())){msgAdm("A foto do logo não foi preparada. Escolha outra foto ou salve sem trocar o logo.",true);return;}
+  const btn=$("btnSalvarLoja");
+  if(btn){btn.disabled=true;btn.textContent="⏳ Salvando...";}
+  msgAdm("⏳ Salvando a loja, só um instante...");
+  if(!(await esperarFoto())){msgAdm("A foto do logo não foi preparada ou demorou demais. Escolha outra foto, espere aparecer \"Foto pronta\" e toque em Salvar de novo.",true);
+    if(btn){btn.disabled=false;btn.textContent="Salvar loja";}return;}
   const settings={...DB.settings,nome:$("ljNome").value.trim()||DB.settings.nome,
     logo:logoEditando||"",cor:$("ljCor").value,
     bannerTitulo:$("ljBannerT").value,bannerTexto:$("ljBannerX").value,
@@ -1494,15 +1511,16 @@ async function salvarLoja(){
     retirada:$("ljRetirada").checked};
   try{
     const anterior=DB.settings;DB.settings=settings;
-    try{await gravarConfig();}catch(e){DB.settings=anterior;throw e;}
+    try{await comPrazo(gravarConfig(),25000,"salvar-demorou");}catch(e){DB.settings=anterior;throw e;}
     if(usaFirebase&&settings.logo){
-      const conf=await refLoja(slugAtual).get();
+      const conf=await comPrazo(refLoja(slugAtual).get(),15000,"confirmar-demorou");
       const logoGravado=conf.exists?((conf.data().settings||{}).logo||""):"";
       if(logoGravado.length!==settings.logo.length)throw new Error("logo-nao-gravou");}
     logoEditando=null;salvarCacheVitrine(slugAtual);renderVitrine();renderAdm();
     msgAdm("Loja salva. A vitrine já está atualizada.");
   }catch(e){console.error(e);
-    msgAdm("Não consegui salvar a loja agora. Confira a internet e toque em Salvar de novo.",true);}}
+    msgAdm("Não consegui salvar a loja agora"+(e&&e.message==="salvar-demorou"?" porque o banco demorou demais para responder":"")+". Confira a internet e toque em Salvar de novo.",true);
+    if(btn){btn.disabled=false;btn.textContent="Salvar loja";}}}
 function admIntegracoes(){
   const s=DB.settings;
   $("conteudoAdm").innerHTML=`<div id="msgAdm"></div>
