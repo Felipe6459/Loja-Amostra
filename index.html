@@ -7,10 +7,17 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="versao-loja" content="20261230.10">
+<meta name="versao-loja" content="20261230.11">
 <meta name="description" content="Loja virtual com entrega em Palmeira dos Índios e região. Peça pelo celular e pague no Pix.">
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
+<link rel="preconnect" href="https://images.unsplash.com">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js">
+<link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700;800&display=swap">
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap');
 :root{--cor:#0a7d4f;--cor2:#065f3a;--fundo:#f3f5f7;--texto:#14181d;--muted:#6b7684;--card:#fff;--borda:#e6eaef;--perigo:#e5322d;--amarelo:#ffb800;--sombra:0 2px 10px rgba(16,24,40,.06),0 1px 3px rgba(16,24,40,.05);--sombra2:0 10px 28px rgba(16,24,40,.14)}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--fundo);color:var(--texto);padding-bottom:96px;font-size:15px}
@@ -125,7 +132,6 @@ main{padding:18px 16px}
 .btn.destaque{border-radius:20px}
 
 /* ===== Visual ELEGANTE premium v4 ===== */
-@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700;800&display=swap');
 :root{--fundo:#faf8f5;--texto:#1c1a17;--muted:#7a7268;--borda:#e9e2d8;--dourado:#b08d4f;--grafite:#211d19;--sombra:0 6px 24px rgba(60,48,30,.07);--sombra2:0 18px 44px rgba(60,48,30,.14)}
 body{background:var(--fundo);font-family:Inter,system-ui,sans-serif;padding-bottom:104px}
 .topo{background:rgba(250,248,245,.96);color:var(--texto);border-bottom:1px solid var(--borda);box-shadow:none;padding:14px 18px}
@@ -134,7 +140,7 @@ body{background:var(--fundo);font-family:Inter,system-ui,sans-serif;padding-bott
 .aberto{color:#2e7d4f}.logo{background:var(--grafite);border:1px solid #3a342c;color:#e8d5ae;border-radius:50%;font-size:20px;box-shadow:none}
 .carrinho-btn{background:#fff;border:1px solid var(--borda);border-radius:50%}
 main{max-width:1120px;padding:20px 16px}
-.banner{background:linear-gradient(100deg,rgba(24,20,16,.82),rgba(24,20,16,.45) 55%,rgba(24,20,16,.12)),url('https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?w=1400&q=80&auto=format&fit=crop') center/cover;border-radius:22px;padding:52px 26px;box-shadow:var(--sombra2)}
+.banner{background:linear-gradient(100deg,rgba(24,20,16,.82),rgba(24,20,16,.45) 55%,rgba(24,20,16,.12)),url('https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?w=900&q=70&auto=format&fit=crop') center/cover;border-radius:22px;padding:52px 26px;box-shadow:var(--sombra2)}
 .banner::before,.banner::after{display:none}
 .banner h2{font-family:Fraunces,Georgia,serif;font-weight:600;font-size:2.1rem;max-width:86%}
 .banner p{font-weight:500;opacity:.92;max-width:86%}
@@ -236,6 +242,10 @@ input:focus,select:focus,textarea:focus{border-color:var(--dourado);box-shadow:0
 .atendimento .linhas a{font-weight:800;color:#1c7a45;text-decoration:none}
 .atendimento .linhas a.insta{color:#8a4b7a}
 img{max-width:100%}
+/* Carregamento elegante: reserva o espaço dos produtos, sem tela vazia */
+.esqueleto{pointer-events:none}.esqueleto .foto,.esqueleto .linha-esq{background:linear-gradient(100deg,#eee7dc 40%,#f7f2e9 50%,#eee7dc 60%);background-size:200% 100%}
+.esqueleto .info{gap:9px}.linha-esq{height:14px;border-radius:999px}.linha-esq.curta{width:45%}.linha-esq.preco-esq{width:62%;height:22px}.linha-esq.botao-esq{width:100%;height:42px;margin-top:8px}
+.cat-esq{display:inline-block;width:92px;height:40px;border-radius:999px;background:#eee7dc;flex:none}
 </style>
 </head>
 <body>
@@ -255,8 +265,8 @@ img{max-width:100%}
     </div>
     <div class="atendimento" id="atendimentoLoja"></div>
     <div class="busca-wrap"><span class="busca-icone">🔎</span><input class="busca" id="busca" type="search" placeholder="Buscar produto..." oninput="renderVitrine()"></div>
-    <div class="categorias" id="categorias"></div>
-    <h2 class="secao-titulo">Coleção em destaque</h2><div class="grade" id="grade"></div>
+    <div class="categorias" id="categorias"><span class="cat-esq"></span><span class="cat-esq"></span><span class="cat-esq"></span></div>
+    <h2 class="secao-titulo">Coleção em destaque</h2><div class="grade" id="grade" aria-busy="true"><article class="produto esqueleto" aria-hidden="true"><div class="foto"></div><div class="info"><span class="linha-esq curta"></span><span class="linha-esq"></span><span class="linha-esq preco-esq"></span><span class="linha-esq botao-esq"></span></div></article><article class="produto esqueleto" aria-hidden="true"><div class="foto"></div><div class="info"><span class="linha-esq curta"></span><span class="linha-esq"></span><span class="linha-esq preco-esq"></span><span class="linha-esq botao-esq"></span></div></article><article class="produto esqueleto" aria-hidden="true"><div class="foto"></div><div class="info"><span class="linha-esq curta"></span><span class="linha-esq"></span><span class="linha-esq preco-esq"></span><span class="linha-esq botao-esq"></span></div></article><article class="produto esqueleto" aria-hidden="true"><div class="foto"></div><div class="info"><span class="linha-esq curta"></span><span class="linha-esq"></span><span class="linha-esq preco-esq"></span><span class="linha-esq botao-esq"></span></div></article></div>
     <p class="centro mutado" style="margin:22px 0" id="rodapeLoja"></p>
   </section>
   <section id="telaProduto" class="oculto"><div class="pagina-produto" id="paginaProduto"></div></section>
@@ -284,7 +294,7 @@ img{max-width:100%}
 <div class="modal-fundo" id="modalFundo" onclick="if(event.target===this)fecharModal()">
   <div class="modal" id="modal"></div>
 </div>
-<script src="config.js?v=20261230.8"></script>
+<script src="config.js?v=20261230.11"></script>
 <script>
 "use strict";
 const $=id=>document.getElementById(id);
@@ -309,6 +319,7 @@ let DB=null, carrinho={}, categoriaAtual="Todas", secaoAtual="produtos", cupomAp
 let lojasSistema=[];
 let cliente=null; /* {uid,email,nome,telefone,endereco} */
 let minhasCompras=[];
+let carregandoVitrine=true,promessaComplementos=null,promessaAtualizacaoLoja=null;
 
 function semente(nome){return{
  settings:{nome:nome||"Loja Amostra",logo:"",cor:"#b08d4f",bannerTitulo:"Elegância para o seu lar",
@@ -365,37 +376,69 @@ async function hashSenha(t){const b=await crypto.subtle.digest("SHA-256",new Tex
 /* ================= Firebase ================= */
 function carregarScript(src){return new Promise((ok,erro)=>{const el=document.createElement("script");
   el.src=src;el.onload=ok;el.onerror=erro;document.head.appendChild(el);});}
-async function iniciarFirebase(){
-  if(!usaFirebase||fb)return;
-  const base="https://www.gstatic.com/firebasejs/10.14.1/";
-  await carregarScript(base+"firebase-app-compat.js");
-  await carregarScript(base+"firebase-auth-compat.js");
-  await carregarScript(base+"firebase-firestore-compat.js");
-  fb=firebase.initializeApp(CFG.firebaseConfig);
-  auth=firebase.auth();fs=firebase.firestore();}
+let promessaFirebase=null,promessaAuth=null;
+async function iniciarFirebase(comAuth){
+  if(!usaFirebase)return;
+  if(!promessaFirebase)promessaFirebase=(async()=>{
+    const base="https://www.gstatic.com/firebasejs/10.14.1/";
+    await carregarScript(base+"firebase-app-compat.js");
+    await carregarScript(base+"firebase-firestore-compat.js");
+    fb=firebase.initializeApp(CFG.firebaseConfig);
+    fs=firebase.firestore();})();
+  await promessaFirebase;
+  if(comAuth&&!auth){
+    if(!promessaAuth)promessaAuth=carregarScript(
+      "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js");
+    await promessaAuth;auth=firebase.auth();}}
 const refLoja=slug=>fs.collection("lojas").doc(slug);
 
 /* ================= Leitura da loja ================= */
+function chaveCacheVitrine(slug){return "vitrine_cache_v1_"+slug;}
+function lerCacheVitrine(slug){
+  try{const c=JSON.parse(localStorage.getItem(chaveCacheVitrine(slug)));
+    if(!c||!c.DB||!Array.isArray(c.DB.products))return null;
+    return c;}catch(e){return null;}}
+function salvarCacheVitrine(slug){
+  if(!DB||!lojaMeta||!lojaMeta.ativa)return;
+  try{const dados={settings:DB.settings,categories:DB.categories,products:DB.products,
+      zones:DB.zones||[],coupons:DB.coupons||[],orders:[]};
+    const texto=JSON.stringify({quando:Date.now(),DB:dados});
+    if(texto.length<2500000)localStorage.setItem(chaveCacheVitrine(slug),texto);
+  }catch(e){/* aparelho sem espaço: a loja continua abrindo pelo banco */}}
+function usarCacheVitrine(slug){
+  const c=lerCacheVitrine(slug);if(!c)return false;
+  slugAtual=slug;lojaMeta={slug,ativa:true,donoUid:"",donoEmail:""};
+  DB={...c.DB,orders:[]};return true;}
+async function garantirComplementos(){
+  if(promessaAtualizacaoLoja)await promessaAtualizacaoLoja.catch(()=>{});
+  if(promessaComplementos)await promessaComplementos.catch(()=>{});}
 async function carregarLoja(slug,comPedidos){
   slugAtual=slug;
   if(usaFirebase){
     await iniciarFirebase();
-    const doc=await refLoja(slug).get();
-    if(!doc.exists){lojaMeta=null;DB=null;return false;}
+    const ref=refLoja(slug);
+    const buscar=async c=>{try{const snap=await ref.collection(c).get();
+      return snap.docs.map(x=>({id:x.id,...x.data()}));}
+      catch(e){console.warn("colecao",c,e&&e.code||e);return[];}};
+    /* Tudo ao mesmo tempo: documento, categorias e produtos desenham o
+       mostruário; zonas/cupons (só checkout) e pedidos não travam a vitrine. */
+    const pDoc=ref.get(),pCats=buscar("categories"),pProds=buscar("products");
+    const pZonas=buscar("zones"),pCupons=buscar("coupons");
+    const pPedidos=comPedidos?buscar("pedidos"):Promise.resolve([]);
+    const [doc,categories,products]=await Promise.all([pDoc,pCats,pProds]);
+    if(!doc.exists){lojaMeta=null;DB=null;promessaComplementos=null;
+      try{localStorage.removeItem(chaveCacheVitrine(slug));}catch(e){}
+      return false;}
     const d=doc.data();
     lojaMeta={slug,ativa:d.ativa!==false,donoUid:d.donoUid||"",donoEmail:d.donoEmail||""};
-    DB={settings:{...semente().settings,...(d.settings||{})},orders:[]};
-    for(const c of COLECOES){
-      try{
-        const snap=await refLoja(slug).collection(c).get();
-        DB[c]=snap.docs.map(x=>({id:x.id,...x.data()}));
-      }catch(e){DB[c]=[];console.warn("colecao",c,e&&e.code||e);}}
-    if(comPedidos){
-      try{
-        const snap=await refLoja(slug).collection("pedidos").limit(200).get();
-        DB.orders=snap.docs.map(x=>({id:x.id,...x.data()}))
-          .sort((a,b)=>String(b.data||"").localeCompare(String(a.data||"")));
-      }catch(e){DB.orders=[];console.warn("pedidos",e&&e.code||e);}}
+    DB={settings:{...semente().settings,...(d.settings||{})},
+      categories,products,zones:[],coupons:[],orders:[]};
+    promessaComplementos=Promise.all([pZonas,pCupons]).then(([zones,coupons])=>{
+      if(slugAtual===slug&&DB){DB.zones=zones;DB.coupons=coupons;salvarCacheVitrine(slug);}});
+    if(comPedidos||MODO_PAINEL){
+      const [orders]=await Promise.all([pPedidos,promessaComplementos]);
+      DB.orders=orders.sort((a,b)=>String(b.data||"").localeCompare(String(a.data||"")));}
+    salvarCacheVitrine(slug);
     return true;
   }
   const s=sistemaLocal(),l=s.lojas[slug];
@@ -403,6 +446,7 @@ async function carregarLoja(slug,comPedidos){
   lojaMeta={slug,ativa:l.ativa!==false,donoUid:"",donoEmail:l.donoEmail||""};
   DB=JSON.parse(JSON.stringify(l.dados));
   if(!comPedidos)DB.orders=[];
+  promessaComplementos=Promise.resolve();
   return true;}
 function persistirLocal(){
   const s=sistemaLocal();if(!s.lojas[slugAtual])return;
@@ -439,7 +483,7 @@ function podeEditar(){return usuario&&(ehSuper()||usuario.lojaSlug===slugAtual);
 async function entrar(email,senha){
   email=email.trim().toLowerCase();
   if(usaFirebase){
-    await iniciarFirebase();
+    await iniciarFirebase(true);
     const cred=await auth.signInWithEmailAndPassword(email,senha);
     const doc=await fs.collection("usuarios").doc(cred.user.uid).get();
     if(!doc.exists){await auth.signOut();throw new Error("sem-acesso");}
@@ -464,7 +508,7 @@ async function criarSuperLocal(email,senha){
   await entrar(email,senha);}
 async function restaurarSessao(){
   if(usaFirebase){
-    await iniciarFirebase();
+    await iniciarFirebase(true);
     const u=await new Promise(ok=>{const off=auth.onAuthStateChanged(x=>{off();ok(x);});});
     if(!u)return;
     const doc=await fs.collection("usuarios").doc(u.uid).get();
@@ -514,6 +558,7 @@ async function criarLojaComLojista(nomeLoja,slug,email,senha){
     const existe=await refLoja(slug).get();
     if(existe.exists)throw new Error("slug-existe");
     /* app secundário: cria o login do lojista sem derrubar a sessão do dono do sistema */
+    await iniciarFirebase(true);
     const app2=firebase.initializeApp(CFG.firebaseConfig,"criar-lojista-"+Date.now());
     try{
       const cred=await app2.auth().createUserWithEmailAndPassword(email,senha);
@@ -588,7 +633,7 @@ async function carregarMinhasCompras(){
 async function criarContaCliente(nome,email,senha,telefone,endereco){
   email=email.trim().toLowerCase();
   if(usaFirebase){
-    await iniciarFirebase();
+    await iniciarFirebase(true);
     const cred=await auth.createUserWithEmailAndPassword(email,senha);
     cliente={uid:cred.user.uid,email,nome,telefone,endereco};
     await fs.collection("clientes").doc(cliente.uid).set({nome,email,telefone,endereco,
@@ -605,7 +650,7 @@ async function criarContaCliente(nome,email,senha,telefone,endereco){
 async function entrarCliente(email,senha){
   email=email.trim().toLowerCase();
   if(usaFirebase){
-    await iniciarFirebase();
+    await iniciarFirebase(true);
     const cred=await auth.signInWithEmailAndPassword(email,senha);
     const doc=await fs.collection("clientes").doc(cred.user.uid).get();
     if(!doc.exists){await auth.signOut();throw new Error("sem-cadastro");}
@@ -632,7 +677,7 @@ async function sairCliente(){
 async function restaurarCliente(){
   try{
     if(usaFirebase){
-      await iniciarFirebase();
+      await iniciarFirebase(true);
       const u=auth.currentUser||await new Promise(ok=>{const off=auth.onAuthStateChanged(x=>{off();ok(x);});});
       if(!u)return;
       const doc=await fs.collection("clientes").doc(u.uid).get();
@@ -646,7 +691,7 @@ async function restaurarCliente(){
       if(!c)return;
       cliente={uid:email,email,nome:c.nome||"",telefone:c.telefone||"",endereco:c.endereco||""};
     }
-    await carregarMinhasCompras();
+    atualizarBotaoConta();carregarMinhasCompras().catch(()=>{});
   }catch(e){}
   atualizarBotaoConta();}
 const STATUS_TEXTO={novo:"🆕 Pedido novo",preparando:"👨‍🍳 Preparando",saiu:"🛵 Saiu para entrega",
@@ -734,7 +779,7 @@ async function acaoEntrarCliente(){
 async function acaoEsqueciCliente(){
   const email=$("ctEmail").value.trim();
   if(!email){msgConta("Digite o seu e-mail primeiro.",true);return;}
-  try{await iniciarFirebase();await auth.sendPasswordResetEmail(email);
+  try{await iniciarFirebase(true);await auth.sendPasswordResetEmail(email);
     msgConta("Enviamos um link para trocar a senha no seu e-mail.");}
   catch(e){msgConta("Não consegui enviar. Confira o e-mail.",true);}}
 async function acaoSalvarDadosCliente(){
@@ -870,7 +915,7 @@ function aplicarTema(){
   $("nomeLoja").textContent=s.nome;
   $("horarioLoja").textContent=s.horario||"";
   $("bannerTitulo").textContent=s.bannerTitulo;$("bannerTexto").textContent=s.bannerTexto;
-  $("logoLoja").innerHTML=s.logo?`<img src="${esc(s.logo)}" alt="">`:"🛍️";
+  $("logoLoja").innerHTML=s.logo?`<img src="${esc(fotoOtimizada(s.logo,160))}" alt="" width="96" height="96" decoding="async">`:"🛍️";
   const at=$("atendimentoLoja");
   if(at)at.innerHTML=`<div class="item"><b>🕐 Atendimento</b><div class="linhas">
     <span>${esc(s.horario||"Consulte o horário")}</span>
@@ -899,9 +944,21 @@ function blocoPreco(p){
 function linkWhatsLoja(texto){const s=DB?DB.settings:{};
   if(!s.whatsapp)return "";
   return `https://wa.me/${s.whatsapp.replace(/\D/g,"")}?text=${encodeURIComponent(texto)}`;}
-function fotoProduto(p){return p.foto?`<img src="${esc(p.foto)}" alt="${esc(p.nome)}">`:esc(p.emoji||"🛍️");}
+function fotoOtimizada(url,largura){
+  try{const u=new URL(url);
+    if(u.hostname==="images.unsplash.com"){u.searchParams.set("w",largura);
+      u.searchParams.set("q",largura>600?"75":"70");u.searchParams.set("auto","format");
+      u.searchParams.set("fit","crop");return u.toString();}
+  }catch(e){}
+  return url;}
+function fotoProduto(p,grande,prioridade){
+  if(!p.foto)return esc(p.emoji||"🛍️");
+  const largura=grande?900:480;
+  return `<img src="${esc(fotoOtimizada(p.foto,largura))}" alt="${esc(p.nome)}" width="${largura}" height="${grande?900:360}" loading="${prioridade?"eager":"lazy"}" ${prioridade?'fetchpriority="high"':""} decoding="async">`;}
 function renderVitrine(){
   aplicarTema();
+  if(carregandoVitrine&&!DB)return; /* esqueleto inicial continua na tela */
+  $("grade").setAttribute("aria-busy","false");
   if(!DB||!lojaMeta||!lojaMeta.ativa){
     $("categorias").innerHTML="";
     $("grade").innerHTML=`<div class="cartao centro" style="grid-column:1/-1">
@@ -918,10 +975,10 @@ function renderVitrine(){
   const busca=($("busca").value||"").toLowerCase();
   const lista=DB.products.filter(p=>p.ativo&&(categoriaAtual==="Todas"||p.categoria===categoriaAtual)
     &&p.nome.toLowerCase().includes(busca));
-  $("grade").innerHTML=lista.length?lista.map(p=>{
+  $("grade").innerHTML=lista.length?lista.map((p,indice)=>{
     const desc=p.precoAntigo>p.preco?Math.round((1-p.preco/p.precoAntigo)*100):0;
     return `<article class="produto">
-      <div class="foto" onclick="detalheProduto('${p.id}')">${fotoProduto(p)}
+      <div class="foto" onclick="detalheProduto('${p.id}')">${fotoProduto(p,false,indice<2)}
         ${desc?`<span class="desconto">-${desc}%</span>`:""}
         ${p.estoque<=0?`<span class="esgotado">ESGOTADO</span>`:""}</div>
       <div class="info"><span class="cat">${esc(p.categoria)}</span><h3>${esc(p.nome)}</h3>
@@ -942,7 +999,7 @@ function detalheProduto(id){
   const desc=p.precoAntigo>p.preco?Math.round((1-p.preco/p.precoAntigo)*100):0;
   $("paginaProduto").innerHTML=`
     <button class="voltar-produto" onclick="voltarMostruario()">← Voltar ao mostruário</button>
-    <div class="produto-grande-foto">${fotoProduto(p)}
+    <div class="produto-grande-foto">${fotoProduto(p,true,true)}
       ${desc?`<span class="desconto">-${desc}%</span>`:""}
       ${p.estoque<=0?`<span class="esgotado">ESGOTADO</span>`:""}</div>
     <div class="produto-detalhes">
@@ -989,7 +1046,8 @@ function atualizarBarra(){
   if(n)$("textoBarraCarrinho").textContent=`Ver carrinho • ${n} ${n===1?"item":"itens"} • ${moeda(subtotal()-desconto())}`;}
 function abrirModal(html){$("modal").innerHTML=html;$("modalFundo").classList.add("aberto");}
 function fecharModal(){$("modalFundo").classList.remove("aberto");}
-function abrirCarrinho(){
+async function abrirCarrinho(){
+  await garantirComplementos();
   const itens=itensCarrinho();
   if(!itens.length){abrirModal(`<button class="fechar" onclick="fecharModal()">✕</button>
     <h2>Carrinho vazio</h2><p>Adicione produtos da vitrine para começar.</p>`);return;}
@@ -1008,12 +1066,14 @@ function abrirCarrinho(){
     ${desconto()?`<div class="linha"><span>Desconto</span><b>− ${moeda(desconto())}</b></div>`:""}
     <div class="linha total"><span>Total sem entrega</span><span>${moeda(subtotal()-desconto())}</span></div>
     <button class="btn" style="margin-top:14px" onclick="abrirCheckout()">Finalizar pedido</button>`);}
-function aplicarCupom(){
+async function aplicarCupom(){
+  await garantirComplementos();
   const cod=$("cupom").value.trim().toUpperCase();
   const c=DB.coupons.find(x=>x.ativo&&x.codigo.toUpperCase()===cod);
   cupomAplicado=c||null;abrirCarrinho();
   if(!c)$("msgCupom").innerHTML=`<div class="erro">Cupom não encontrado.</div>`;}
-function abrirCheckout(){
+async function abrirCheckout(){
+  await garantirComplementos();
   const s=DB.settings;
   if(s.pedidoMinimo>0&&subtotal()-desconto()<s.pedidoMinimo){
     abrirModal(`<button class="fechar" onclick="fecharModal()">✕</button><h2>Pedido mínimo</h2>
@@ -1185,7 +1245,7 @@ async function entrarAdm(){
 async function esqueciSenha(){
   const email=$("admEmail").value.trim();
   if(!email){$("admMsg").innerHTML=`<div class="erro">Digite o seu e-mail primeiro.</div>`;return;}
-  try{await iniciarFirebase();await auth.sendPasswordResetEmail(email);
+  try{await iniciarFirebase(true);await auth.sendPasswordResetEmail(email);
     $("admMsg").innerHTML=`<div class="ok">Enviamos um link para trocar a senha no seu e-mail.</div>`;}
   catch(e){$("admMsg").innerHTML=`<div class="erro">Não consegui enviar. Confira o e-mail.</div>`;}}
 function msgAdm(texto,erro){const el=$("msgAdm");if(el){el.innerHTML=
@@ -1543,15 +1603,19 @@ window.addEventListener("unhandledrejection",ev=>{
   if(MODO_PAINEL&&usuario)msgAdm("Algo não respondeu. Confira a conexão e toque de novo.",true);});
 /* ================= Início ================= */
 (async()=>{
-  try{
-    await carregarLoja(slugAtual,false);
-    if(MODO_PAINEL)await restaurarSessao();
-    else await restaurarCliente();
-  }catch(e){/* sem banco ou loja inexistente: a tela mostra o aviso certo */}
-  renderVitrine();
-  mostrar(MODO_PAINEL?"painel":"vitrine");
+  if(MODO_PAINEL){
+    carregandoVitrine=false;mostrar("painel");renderAdm();
+    try{await restaurarSessao();}catch(e){console.warn(e);}
+    renderVitrine();renderAdm();return;}
+  const tinhaCache=usaFirebase&&usarCacheVitrine(slugAtual);
+  if(tinhaCache){carregandoVitrine=false;renderVitrine();}
+  mostrar("vitrine");
+  promessaAtualizacaoLoja=carregarLoja(slugAtual,false);
+  try{await promessaAtualizacaoLoja;}catch(e){console.warn(e);}
+  carregandoVitrine=false;
+  if(DB||!tinhaCache)renderVitrine(); /* sem rede, mantém o cache na tela */
+  restaurarCliente().catch(()=>{}); /* conta/histórico em segundo plano */
 })();
-
 </script>
 </body>
 </html>
