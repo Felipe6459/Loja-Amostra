@@ -603,7 +603,8 @@ function renderAdm(){
     <div><span class="mutado">Pedidos novos</span><b>${DB.orders.filter(o=>o.status==="novo").length}</b></div>`;
   const secoes=[["produtos","🛍️ Produtos"],["loja","🏪 Minha loja"],["entrega","🛵 Entrega"],
     ["cupons","🎟️ Cupons"],["pedidos","🧾 Pedidos"]];
-  if(ehSuper())secoes.unshift(["sistema","👑 Lojas do sistema — criar acesso de nova loja"]);
+  // "Lojas do sistema" fica só no botão amarelo fixo do topo (btnLojasSistema),
+  // sem duplicar no menu abaixo.
   if(!secoes.some(([k])=>k===secaoAtual))secaoAtual=ehSuper()?"sistema":"produtos";
   $("menuAdm").innerHTML=secoes.map(([k,n])=>
     `<button class="${secaoAtual===k?"ativa":""}${k==="sistema"?" destaque-menu":""}" onclick="secaoAdm('${k}')">${n}</button>`).join("");
