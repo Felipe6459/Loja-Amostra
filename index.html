@@ -85,9 +85,8 @@ main{max-width:980px;margin:0 auto;padding:14px}
 <header class="topo">
   <div class="logo" id="logoLoja">🛍️</div>
   <div><h1 id="nomeLoja">Loja Amostra</h1><small id="horarioLoja"></small></div>
-  <button class="carrinho-btn" id="btnCarrinho" onclick="abrirCarrinho()" aria-label="Carrinho">🛒<b id="qtdCarrinho" class="oculto">0</b></button>
+  <button class="carrinho-btn" id="btnCarrinho" onclick="abrirCarrinho()" aria-label="Carrinho" style="margin-left:auto">🛒<b id="qtdCarrinho" class="oculto">0</b></button>
 </header>
-
 <main>
   <section id="telaVitrine">
     <div class="banner">
@@ -100,7 +99,6 @@ main{max-width:980px;margin:0 auto;padding:14px}
     <div class="grade" id="grade"></div>
     <p class="centro mutado" style="margin:22px 0" id="rodapeLoja"></p>
   </section>
-
   <section id="telaPainel" class="oculto">
     <div id="admLogin"></div>
     <div id="admArea" class="oculto">
@@ -115,15 +113,12 @@ main{max-width:980px;margin:0 auto;padding:14px}
     </div>
   </section>
 </main>
-
 <div class="rodape-fixo oculto" id="barraCarrinho"><div class="interno">
   <button class="btn" onclick="abrirCarrinho()" id="textoBarraCarrinho">Ver carrinho</button>
 </div></div>
-
 <div class="modal-fundo" id="modalFundo" onclick="if(event.target===this)fecharModal()">
   <div class="modal" id="modal"></div>
 </div>
-
 <script src="config.js"></script>
 <script>
 "use strict";
@@ -132,10 +127,20 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const moeda=v=>"R$ "+Number(v||0).toFixed(2).replace(".",",");
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const hoje=()=>new Date().toISOString().slice(0,10);
+const slugify=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,40);
+const params=new URLSearchParams(location.search);
+let slugAtual=slugify(params.get("loja")||"amostra")||"amostra";
+const MODO_PAINEL=location.hash==="#painel"||/painel\.html$/.test(location.pathname);
+const CFG=window.LOJA_CONFIG||{};
+const usaFirebase=!!(CFG.firebaseConfig&&CFG.firebaseConfig.apiKey&&CFG.firebaseConfig.projectId);
+let fb=null, auth=null, fs=null;
+let usuario=null; /* {uid,email,papel:'super'|'lojista',lojaSlug} */
+let lojaMeta=null; /* {slug,ativa,donoUid,donoEmail} */
+let DB=null, carrinho={}, categoriaAtual="Todas", secaoAtual="produtos", cupomAplicado=null;
+let lojasSistema=[];
 
-/* ---------- Dados de amostra (tudo editável no Painel) ---------- */
-function semente(){return{
- settings:{nome:"Loja Amostra",logo:"",cor:"#0a7d4f",bannerTitulo:"Promoção da semana",
+function semente(nome){return{
+ settings:{nome:nome||"Loja Amostra",logo:"",cor:"#0a7d4f",bannerTitulo:"Promoção da semana",
   bannerTexto:"Entrega em Palmeira dos Índios e região. Peça pelo celular e pague no Pix.",
   whatsapp:"",horario:"Seg a Sáb, 8h às 18h",chavePix:"",aceitaPix:true,aceitaEntrega:true,
   pedidoMinimo:0,retirada:true,enderecoRetirada:""},
@@ -156,75 +161,232 @@ function semente(){return{
   {id:"z6",nome:"Quebrangulo e região",taxa:15}],
  coupons:[{id:"k1",codigo:"BEMVINDO10",tipo:"percentual",valor:10,ativo:true}],
  orders:[]};}
+const COLECOES=["categories","products","zones","coupons"];
 
-/* ---------- Banco de dados: Supabase (se conectado) ou aparelho ---------- */
-const cfgSalva=JSON.parse(localStorage.getItem("loja_config_banco")||"null");
-const CFG=cfgSalva||window.LOJA_CONFIG||{};
-const usaBanco=!!(CFG.supabaseUrl&&CFG.supabaseAnonKey);
-let tokenAdm=sessionStorage.getItem("loja_token")||"";
-let DB=semente(), carrinho={}, categoriaAtual="Todas", secaoAtual="produtos", cupomAplicado=null;
+/* ================= Modo local (teste neste aparelho, sem Firebase) =================
+   Mesmo desenho do sistema: dono do sistema cria lojas e lojistas, cada
+   lojista só entra na loja dele. Serve para testar antes de ligar o Firebase. */
+const CHAVE_LOCAL="sistema_lojas_v1";
+function lerLocal(){try{return JSON.parse(localStorage.getItem(CHAVE_LOCAL));}catch(e){return null;}}
+function salvarLocalSistema(s){localStorage.setItem(CHAVE_LOCAL,JSON.stringify(s));}
+function sistemaLocal(){
+  let s=lerLocal();
+  if(!s){s={usuarios:{},lojas:{amostra:{slug:"amostra",ativa:true,donoEmail:"",dados:semente()}}};
+    salvarLocalSistema(s);}
+  return s;}
+async function hashSenha(t){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t));
+  return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");}
 
-async function apiBanco(caminho,opcoes={}){
-  const r=await fetch(CFG.supabaseUrl.replace(/\/$/,"")+caminho,{...opcoes,headers:{
-    "apikey":CFG.supabaseAnonKey,"Content-Type":"application/json",
-    "Authorization":"Bearer "+(tokenAdm||CFG.supabaseAnonKey),...(opcoes.headers||{})}});
-  if(!r.ok)throw new Error("Banco respondeu "+r.status);
-  const t=await r.text();return t?JSON.parse(t):null;}
-const TABELAS={categories:"loja_categories",products:"loja_products",zones:"loja_zones",coupons:"loja_coupons",orders:"loja_orders"};
-async function carregar(){
-  if(usaBanco){
-    const [s,...listas]=await Promise.all([
-      apiBanco("/rest/v1/loja_settings?id=eq.1&select=data"),
-      ...Object.values(TABELAS).map(t=>apiBanco("/rest/v1/"+t+"?select=data&order=criado_em.asc"))]);
-    if(s&&s[0])DB.settings={...DB.settings,...s[0].data};
-    Object.keys(TABELAS).forEach((k,i)=>{DB[k]=(listas[i]||[]).map(r=>r.data);});
-    if(!DB.products.length&&!tokenAdm){/* banco vazio: mostra amostra até o dono semear */}
-  }else{
-    const salvo=localStorage.getItem("loja_amostra_v1");
-    if(salvo)DB=JSON.parse(salvo);else salvarLocal();
+/* ================= Firebase ================= */
+function carregarScript(src){return new Promise((ok,erro)=>{const el=document.createElement("script");
+  el.src=src;el.onload=ok;el.onerror=erro;document.head.appendChild(el);});}
+async function iniciarFirebase(){
+  if(!usaFirebase||fb)return;
+  const base="https://www.gstatic.com/firebasejs/10.14.1/";
+  await carregarScript(base+"firebase-app-compat.js");
+  await carregarScript(base+"firebase-auth-compat.js");
+  await carregarScript(base+"firebase-firestore-compat.js");
+  fb=firebase.initializeApp(CFG.firebaseConfig);
+  auth=firebase.auth();fs=firebase.firestore();}
+const refLoja=slug=>fs.collection("lojas").doc(slug);
+
+/* ================= Leitura da loja ================= */
+async function carregarLoja(slug,comPedidos){
+  slugAtual=slug;
+  if(usaFirebase){
+    await iniciarFirebase();
+    const doc=await refLoja(slug).get();
+    if(!doc.exists){lojaMeta=null;DB=null;return false;}
+    const d=doc.data();
+    lojaMeta={slug,ativa:d.ativa!==false,donoUid:d.donoUid||"",donoEmail:d.donoEmail||""};
+    DB={settings:{...semente().settings,...(d.settings||{})},orders:[]};
+    for(const c of COLECOES){
+      const snap=await refLoja(slug).collection(c).get();
+      DB[c]=snap.docs.map(x=>({id:x.id,...x.data()}));}
+    if(comPedidos){
+      const snap=await refLoja(slug).collection("pedidos").orderBy("data","desc").limit(200).get();
+      DB.orders=snap.docs.map(x=>({id:x.id,...x.data()}));}
+    return true;
   }
-  aplicarTema();renderVitrine();renderAdm();}
-function salvarLocal(){localStorage.setItem("loja_amostra_v1",JSON.stringify(DB));}
+  const s=sistemaLocal(),l=s.lojas[slug];
+  if(!l){lojaMeta=null;DB=null;return false;}
+  lojaMeta={slug,ativa:l.ativa!==false,donoUid:"",donoEmail:l.donoEmail||""};
+  DB=JSON.parse(JSON.stringify(l.dados));
+  if(!comPedidos)DB.orders=[];
+  return true;}
+function persistirLocal(){
+  const s=sistemaLocal();if(!s.lojas[slugAtual])return;
+  const pedidosAntigos=s.lojas[slugAtual].dados.orders||[];
+  s.lojas[slugAtual].dados={...DB,orders:DB.orders.length?DB.orders:pedidosAntigos};
+  salvarLocalSistema(s);}
 async function gravar(colecao,item){
-  if(!usaBanco){salvarLocal();return;}
-  await apiBanco("/rest/v1/"+TABELAS[colecao],{method:"POST",
-    headers:{"Prefer":"resolution=merge-duplicates"},
-    body:JSON.stringify({id:item.id,data:item})});}
-async function apagar(colecao,id){
-  if(!usaBanco){salvarLocal();return;}
-  await apiBanco("/rest/v1/"+TABELAS[colecao]+"?id=eq."+encodeURIComponent(id),{method:"DELETE"});}
+  if(usaFirebase){await refLoja(slugAtual).collection(colecao).doc(item.id).set(item);return;}
+  persistirLocal();}
+async function apagarItem(colecao,id){
+  if(usaFirebase){await refLoja(slugAtual).collection(colecao).doc(id).delete();return;}
+  persistirLocal();}
 async function gravarConfig(){
-  if(!usaBanco){salvarLocal();return;}
-  await apiBanco("/rest/v1/loja_settings",{method:"POST",
-    headers:{"Prefer":"resolution=merge-duplicates"},
-    body:JSON.stringify({id:1,data:DB.settings})});}
-async function semearBanco(){
-  await gravarConfig();
-  for(const k of Object.keys(TABELAS))for(const item of DB[k])await gravar(k,item);}
+  if(usaFirebase){await refLoja(slugAtual).update({settings:DB.settings});return;}
+  persistirLocal();}
+async function gravarPedido(pedido){
+  if(usaFirebase){await refLoja(slugAtual).collection("pedidos").doc(pedido.id).set(pedido);return;}
+  const s=sistemaLocal();s.lojas[slugAtual].dados.orders.unshift(pedido);salvarLocalSistema(s);}
+async function baixarEstoque(itens){
+  for(const {p,qtd} of itens){
+    p.estoque=Math.max(0,p.estoque-qtd);
+    try{
+      if(usaFirebase)await refLoja(slugAtual).collection("products").doc(p.id).update({estoque:p.estoque});
+    }catch(e){/* regra do banco só aceita baixar estoque; se falhar, o lojista ajusta no Painel */}
+  }
+  if(!usaFirebase)persistirLocal();}
 
-/* ---------- Vitrine ---------- */
+/* ================= Login e papéis ================= */
+function ehSuper(){return usuario&&usuario.papel==="super";}
+function podeEditar(){return usuario&&(ehSuper()||usuario.lojaSlug===slugAtual);}
+async function entrar(email,senha){
+  email=email.trim().toLowerCase();
+  if(usaFirebase){
+    await iniciarFirebase();
+    const cred=await auth.signInWithEmailAndPassword(email,senha);
+    const doc=await fs.collection("usuarios").doc(cred.user.uid).get();
+    if(!doc.exists){await auth.signOut();throw new Error("sem-acesso");}
+    const d=doc.data();
+    usuario={uid:cred.user.uid,email,papel:d.papel,lojaSlug:d.lojaSlug||""};
+  }else{
+    const s=sistemaLocal(),u=s.usuarios[email];
+    if(!u||u.senhaHash!==await hashSenha(senha))throw new Error("senha");
+    usuario={uid:email,email,papel:u.papel,lojaSlug:u.lojaSlug||""};
+    sessionStorage.setItem("sistema_usuario",email);
+  }
+  if(usuario.papel==="lojista")slugAtual=usuario.lojaSlug;
+  await carregarLoja(slugAtual,true);
+  if(ehSuper())await listarLojas();
+  renderAdm();renderVitrine();}
+async function criarSuperLocal(email,senha){
+  const s=sistemaLocal();
+  s.usuarios[email.trim().toLowerCase()]={senhaHash:await hashSenha(senha),papel:"super",lojaSlug:""};
+  if(s.lojas.amostra&&!s.lojas.amostra.donoEmail)s.lojas.amostra.donoEmail=email.trim().toLowerCase();
+  salvarLocalSistema(s);
+  await entrar(email,senha);}
+async function restaurarSessao(){
+  if(usaFirebase){
+    await iniciarFirebase();
+    const u=await new Promise(ok=>{const off=auth.onAuthStateChanged(x=>{off();ok(x);});});
+    if(!u)return;
+    const doc=await fs.collection("usuarios").doc(u.uid).get();
+    if(!doc.exists)return;
+    const d=doc.data();
+    usuario={uid:u.uid,email:u.email,papel:d.papel,lojaSlug:d.lojaSlug||""};
+    if(usuario.papel==="lojista")slugAtual=usuario.lojaSlug;
+    await carregarLoja(slugAtual,true);
+    if(ehSuper())await listarLojas();
+  }else{
+    const email=sessionStorage.getItem("sistema_usuario");
+    if(!email)return;
+    const s=sistemaLocal(),u=s.usuarios[email];
+    if(!u)return;
+    usuario={uid:email,email,papel:u.papel,lojaSlug:u.lojaSlug||""};
+    if(usuario.papel==="lojista")slugAtual=usuario.lojaSlug;
+    await carregarLoja(slugAtual,true);
+    if(ehSuper())await listarLojas();
+  }}
+async function sairAdm(){
+  usuario=null;lojasSistema=[];
+  if(usaFirebase&&auth)await auth.signOut();
+  sessionStorage.removeItem("sistema_usuario");
+  await carregarLoja(slugify(params.get("loja")||"amostra")||"amostra",false);
+  renderAdm();renderVitrine();}
+
+/* ================= Dono do sistema: lojas e lojistas ================= */
+async function listarLojas(){
+  if(usaFirebase){
+    const snap=await fs.collection("lojas").get();
+    lojasSistema=snap.docs.map(d=>({slug:d.id,ativa:d.data().ativa!==false,
+      donoEmail:d.data().donoEmail||"",nome:(d.data().settings||{}).nome||d.id}));
+  }else{
+    const s=sistemaLocal();
+    lojasSistema=Object.values(s.lojas).map(l=>({slug:l.slug,ativa:l.ativa!==false,
+      donoEmail:l.donoEmail||"",nome:l.dados.settings.nome}));
+  }
+  lojasSistema.sort((a,b)=>a.nome.localeCompare(b.nome));}
+async function criarLojaComLojista(nomeLoja,slug,email,senha){
+  slug=slugify(slug||nomeLoja);
+  if(!slug||slug.length<3)throw new Error("slug");
+  email=email.trim().toLowerCase();
+  const dados=semente(nomeLoja);
+  if(usaFirebase){
+    const existe=await refLoja(slug).get();
+    if(existe.exists)throw new Error("slug-existe");
+    /* app secundário: cria o login do lojista sem derrubar a sessão do dono do sistema */
+    const app2=firebase.initializeApp(CFG.firebaseConfig,"criar-lojista-"+Date.now());
+    try{
+      const cred=await app2.auth().createUserWithEmailAndPassword(email,senha);
+      const donoUid=cred.user.uid;
+      await app2.auth().signOut();
+      await fs.collection("usuarios").doc(donoUid).set({email,papel:"lojista",lojaSlug:slug});
+      await refLoja(slug).set({ativa:true,donoUid,donoEmail:email,settings:dados.settings,
+        criadoEm:new Date().toISOString()});
+      for(const c of COLECOES)for(const item of dados[c])
+        await refLoja(slug).collection(c).doc(item.id).set(item);
+    }finally{await app2.delete();}
+  }else{
+    const s=sistemaLocal();
+    if(s.lojas[slug])throw new Error("slug-existe");
+    if(s.usuarios[email])throw new Error("email-existe");
+    s.usuarios[email]={senhaHash:await hashSenha(senha),papel:"lojista",lojaSlug:slug};
+    s.lojas[slug]={slug,ativa:true,donoEmail:email,dados};
+    salvarLocalSistema(s);
+  }
+  await listarLojas();
+  return slug;}
+async function criarLojaAmostra(){
+  if(usaFirebase){
+    const existe=await refLoja("amostra").get();
+    if(existe.exists)throw new Error("slug-existe");
+    const dados=semente();
+    await refLoja("amostra").set({ativa:true,donoUid:usuario.uid,donoEmail:usuario.email,
+      settings:dados.settings,criadoEm:new Date().toISOString()});
+    for(const c of COLECOES)for(const item of dados[c])
+      await refLoja("amostra").collection(c).doc(item.id).set(item);
+  }
+  await listarLojas();}
+async function alternarLoja(slug,ativa){
+  if(usaFirebase)await refLoja(slug).update({ativa});
+  else{const s=sistemaLocal();s.lojas[slug].ativa=ativa;salvarLocalSistema(s);}
+  if(slug===slugAtual&&lojaMeta)lojaMeta.ativa=ativa;
+  await listarLojas();renderAdm();}
+async function abrirPainelDaLoja(slug){
+  await carregarLoja(slug,true);secaoAtual="produtos";renderAdm();renderVitrine();window.scrollTo(0,0);}
+function linkLoja(slug){return location.origin+location.pathname.replace(/painel\.html$/,"")+"?loja="+slug;}
+function linkPainel(){return location.origin+location.pathname.replace(/index\.html$/,"").replace(/\??.*$/,"")+"painel.html";}
+
+/* ================= Vitrine ================= */
 function aplicarTema(){
-  const s=DB.settings;
+  const s=DB?DB.settings:semente().settings;
   document.documentElement.style.setProperty("--cor",s.cor||"#0a7d4f");
-  document.title=s.nome;$("nomeLoja").textContent=s.nome;
+  if(!MODO_PAINEL)document.title=s.nome;
+  $("nomeLoja").textContent=s.nome;
   $("horarioLoja").textContent=s.horario||"";
   $("bannerTitulo").textContent=s.bannerTitulo;$("bannerTexto").textContent=s.bannerTexto;
   $("logoLoja").innerHTML=s.logo?`<img src="${esc(s.logo)}" alt="">`:"🛍️";
   $("rodapeLoja").textContent=s.nome+" • Entrega em Palmeira dos Índios e região"+(s.horario?" • "+s.horario:"");}
-/* Dois endereços: a vitrine pública (index.html, para divulgar aos clientes,
-   sem botão de Painel) e o Painel do dono (painel.html, protegido por login).
-   O painel.html abre esta página com #painel. */
-const MODO_PAINEL=location.hash==="#painel"||/painel\.html$/.test(location.pathname);
 function mostrar(tela){
   if(tela==="painel"&&!MODO_PAINEL)tela="vitrine";
   $("telaVitrine").classList.toggle("oculto",tela!=="vitrine");
   $("telaPainel").classList.toggle("oculto",tela!=="painel");
   $("btnCarrinho").classList.toggle("oculto",tela==="painel");
-  if(tela==="painel"){document.title="Painel de ADM — "+DB.settings.nome;renderAdm();}
+  if(tela==="painel"){document.title="Painel — "+(DB?DB.settings.nome:"Loja");renderAdm();}
   window.scrollTo(0,0);}
 function fotoProduto(p){return p.foto?`<img src="${esc(p.foto)}" alt="${esc(p.nome)}">`:esc(p.emoji||"🛍️");}
 function renderVitrine(){
   aplicarTema();
+  if(!DB||!lojaMeta||!lojaMeta.ativa){
+    $("categorias").innerHTML="";
+    $("grade").innerHTML=`<div class="cartao centro" style="grid-column:1/-1">
+      <div style="font-size:48px">🏪</div><h3>${DB?"Loja temporariamente indisponível":"Loja não encontrada"}</h3>
+      <p class="mutado">${DB?"Esta loja está pausada no momento. Volte mais tarde."
+        :"Confira o link da loja e tente de novo."}</p></div>`;
+    atualizarBarra();return;}
   const cats=["Todas",...DB.categories.map(c=>c.nome)];
   $("categorias").innerHTML=cats.map(c=>
     `<button class="${c===categoriaAtual?"ativa":""}" onclick="categoriaAtual='${esc(c)}';renderVitrine()">${esc(c)}</button>`).join("");
@@ -268,10 +430,10 @@ function mudarQtd(id,delta){const p=DB.products.find(x=>x.id===id);
   carrinho[id]=Math.max(0,Math.min((carrinho[id]||0)+delta,p?p.estoque:0));
   if(!carrinho[id])delete carrinho[id];atualizarBarra();abrirCarrinho();}
 function atualizarBarra(){
-  const n=itensCarrinho().reduce((s,x)=>s+x.qtd,0);
+  const n=DB?itensCarrinho().reduce((s,x)=>s+x.qtd,0):0;
   $("qtdCarrinho").textContent=n;$("qtdCarrinho").classList.toggle("oculto",!n);
-  $("barraCarrinho").classList.toggle("oculto",!n);
-  $("textoBarraCarrinho").textContent=`Ver carrinho • ${n} ${n===1?"item":"itens"} • ${moeda(subtotal()-desconto())}`;}
+  $("barraCarrinho").classList.toggle("oculto",!n||MODO_PAINEL);
+  if(n)$("textoBarraCarrinho").textContent=`Ver carrinho • ${n} ${n===1?"item":"itens"} • ${moeda(subtotal()-desconto())}`;}
 function abrirModal(html){$("modal").innerHTML=html;$("modalFundo").classList.add("aberto");}
 function fecharModal(){$("modalFundo").classList.remove("aberto");}
 function abrirCarrinho(){
@@ -339,19 +501,17 @@ async function confirmarPedido(){
   if(!nome||!fone||(entrega!=="retirada"&&!endereco)){
     $("ckMsg").innerHTML=`<div class="erro">Preencha nome, WhatsApp${entrega!=="retirada"?" e endereço":""}.</div>`;return;}
   const zona=DB.zones.find(z=>z.id===entrega);
+  const itens=itensCarrinho();
   const pedido={id:uid(),data:new Date().toISOString(),cliente:nome,telefone:fone,
-    itens:itensCarrinho().map(({p,qtd})=>({nome:p.nome,preco:p.preco,qtd})),
+    itens:itens.map(({p,qtd})=>({nome:p.nome,preco:p.preco,qtd})),
     subtotal:subtotal(),desconto:desconto(),taxa:taxaCheckout(),
     total:subtotal()-desconto()+taxaCheckout(),
     entrega:entrega==="retirada"?"Retirada no local":zona.nome,
     endereco:entrega==="retirada"?"":endereco,
     pagamento:$("ckPagamento").value,observacao:$("ckObs").value.trim(),status:"novo"};
   try{
-    if(usaBanco)await gravar("orders",pedido);
-    DB.orders.unshift(pedido);
-    for(const {p,qtd} of itensCarrinho()){p.estoque=Math.max(0,p.estoque-qtd);
-      if(usaBanco&&tokenAdm)await gravar("products",p);}
-    if(!usaBanco)salvarLocal();
+    await gravarPedido(pedido);
+    await baixarEstoque(itens);
   }catch(e){$("ckMsg").innerHTML=`<div class="erro">Não consegui enviar o pedido. Tente de novo.</div>`;return;}
   carrinho={};cupomAplicado=null;atualizarBarra();renderVitrine();
   const s=DB.settings;
@@ -364,66 +524,131 @@ async function confirmarPedido(){
       <button class="btn" style="margin-top:12px">💬 Avisar a loja no WhatsApp</button></a>`:""}
     <button class="btn sec" style="margin-top:10px" onclick="fecharModal()">Voltar à vitrine</button></div>`);}
 
-/* ---------- Painel de ADM ---------- */
-let admLogado=false;
-async function hashSenha(t){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t));
-  return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");}
+/* ================= Painel ================= */
 function renderAdm(){
-  $("admLogin").classList.toggle("oculto",admLogado);
-  $("admArea").classList.toggle("oculto",!admLogado);
-  if(!admLogado){
-    const temSenha=!!localStorage.getItem("loja_senha_adm");
+  const logado=!!usuario;
+  $("admLogin").classList.toggle("oculto",logado);
+  $("admArea").classList.toggle("oculto",!logado);
+  if(!logado){
+    const semUsuarios=!usaFirebase&&!Object.keys(sistemaLocal().usuarios).length;
     $("admLogin").innerHTML=`<div class="cartao" style="max-width:460px;margin:20px auto">
-      <h3>🔐 Painel de ADM</h3>
-      ${usaBanco?`<p class="mutado">Entre com o e-mail e a senha do dono da loja.</p>
-        <label>E-mail</label><input id="admEmail" type="email" autocomplete="username">
-        <label>Senha</label><input id="admSenha" type="password" autocomplete="current-password">`
-      :temSenha?`<p class="mutado">Digite a senha do dono da loja.</p>
-        <label>Senha</label><input id="admSenha" type="password" autocomplete="current-password">`
-      :`<div class="aviso">Primeiro acesso: crie a senha do dono da loja. Guarde bem, é ela que abre o Painel.</div>
+      <h3>🔐 Painel da loja</h3>
+      ${semUsuarios?`<div class="aviso"><b>Primeiro acesso neste aparelho.</b> Crie o login do
+        <b>dono do sistema</b> (você). Depois, dentro do Painel, você cria as lojas e o login
+        de cada lojista. Isto é o modo de teste neste aparelho; para vender de verdade,
+        ligue o Firebase seguindo o README do repositório.</div>
+        <label>Seu e-mail</label><input id="admEmail" type="email" autocomplete="username">
         <label>Criar senha</label><input id="admSenha" type="password" autocomplete="new-password">
-        <label>Repetir a senha</label><input id="admSenha2" type="password" autocomplete="new-password">`}
-      <div id="admMsg"></div>
-      <button class="btn" style="margin-top:14px" onclick="entrarAdm()">${usaBanco||temSenha?"Entrar no Painel":"Criar senha e entrar"}</button>
-      <p class="mutado" style="margin-top:12px">${usaBanco?"Banco de dados conectado: edições valem em qualquer aparelho."
-        :"Modo neste aparelho: para editar de qualquer aparelho e receber pedidos de clientes, conecte o banco de dados em Minha loja → Banco de dados."}</p>
+        <label>Repetir a senha</label><input id="admSenha2" type="password" autocomplete="new-password">
+        <div id="admMsg"></div>
+        <button class="btn" style="margin-top:14px" onclick="primeiroAcesso()">Criar meu login e entrar</button>`
+      :`<p class="mutado">Entre com o seu e-mail e a sua senha. Cada lojista só vê a própria loja.</p>
+        <label>E-mail</label><input id="admEmail" type="email" autocomplete="username">
+        <label>Senha</label><input id="admSenha" type="password" autocomplete="current-password">
+        <div id="admMsg"></div>
+        <button class="btn" style="margin-top:14px" onclick="entrarAdm()">Entrar no Painel</button>
+        ${usaFirebase?`<button class="btn sec" style="margin-top:10px" onclick="esqueciSenha()">Esqueci minha senha</button>`:""}`}
+      <p class="mutado" style="margin-top:12px">${usaFirebase
+        ?"Banco conectado: cada loja tem login próprio e dados separados."
+        :"Modo de teste neste aparelho, sem banco conectado."}</p>
       </div>`;return;}
-  const pedidosHoje=DB.orders.filter(o=>o.data.slice(0,10)===hoje()&&o.status!=="cancelado");
+  if(!DB){
+    $("resumoAdm").innerHTML="";$("menuAdm").innerHTML="";
+    $("conteudoAdm").innerHTML=`<div class="cartao"><h3>Nenhuma loja aberta</h3>
+      ${ehSuper()?`<p class="mutado">Crie a loja de amostra para testar e mostrar aos lojistas,
+        ou crie a primeira loja de um cliente.</p>
+        <div class="acoes"><button class="btn" onclick="acaoCriarAmostra()">Criar loja de amostra</button>
+        <button class="btn sec" onclick="secaoAdm('sistema')">+ Nova loja de lojista</button></div>`
+      :`<p class="mutado">A sua loja ainda não foi criada. Fale com o dono do sistema.</p>`}
+      <div id="msgAdm"></div></div>`;
+    return;}
+  const pedidosHoje=DB.orders.filter(o=>String(o.data).slice(0,10)===hoje()&&o.status!=="cancelado");
   $("resumoAdm").innerHTML=`
+    <div><span class="mutado">Loja aberta</span><b style="font-size:1.05rem">${esc(DB.settings.nome)}</b>
+      <span class="mutado">${esc(slugAtual)}${lojaMeta&&!lojaMeta.ativa?" • PAUSADA":""}</span></div>
     <div><span class="mutado">Pedidos hoje</span><b>${pedidosHoje.length}</b></div>
     <div><span class="mutado">Vendas hoje</span><b>${moeda(pedidosHoje.reduce((s,o)=>s+o.total,0))}</b></div>
-    <div><span class="mutado">Pedidos novos</span><b>${DB.orders.filter(o=>o.status==="novo").length}</b></div>
-    <div><span class="mutado">Produtos</span><b>${DB.products.length}</b></div>`;
+    <div><span class="mutado">Pedidos novos</span><b>${DB.orders.filter(o=>o.status==="novo").length}</b></div>`;
   const secoes=[["produtos","🛍️ Produtos"],["loja","🏪 Minha loja"],["entrega","🛵 Entrega"],
     ["cupons","🎟️ Cupons"],["pedidos","🧾 Pedidos"]];
+  if(ehSuper())secoes.push(["sistema","👑 Lojas do sistema"]);
+  if(!secoes.some(([k])=>k===secaoAtual))secaoAtual="produtos";
   $("menuAdm").innerHTML=secoes.map(([k,n])=>
     `<button class="${secaoAtual===k?"ativa":""}" onclick="secaoAdm('${k}')">${n}</button>`).join("");
-  ({produtos:admProdutos,loja:admLoja,entrega:admEntrega,cupons:admCupons,pedidos:admPedidos})[secaoAtual]();}
+  ({produtos:admProdutos,loja:admLoja,entrega:admEntrega,cupons:admCupons,
+    pedidos:admPedidos,sistema:admSistema})[secaoAtual]();}
 function secaoAdm(k){secaoAtual=k;renderAdm();}
+async function primeiroAcesso(){
+  const email=$("admEmail").value.trim(),senha=$("admSenha").value;
+  if(!email.includes("@")||senha.length<6||senha!==$("admSenha2").value){
+    $("admMsg").innerHTML=`<div class="erro">Confira o e-mail e as senhas (mínimo 6 caracteres, iguais).</div>`;return;}
+  try{await criarSuperLocal(email,senha);}
+  catch(e){$("admMsg").innerHTML=`<div class="erro">Não consegui criar o login. Tente de novo.</div>`;}}
 async function entrarAdm(){
-  const senha=$("admSenha").value;
-  try{
-    if(usaBanco){
-      const r=await apiBanco("/auth/v1/token?grant_type=password",{method:"POST",
-        body:JSON.stringify({email:$("admEmail").value.trim(),password:senha})});
-      tokenAdm=r.access_token;sessionStorage.setItem("loja_token",tokenAdm);
-      admLogado=true;await carregar();
-      if(!DB.products.length){DB=semente();await semearBanco();await carregar();}
-    }else{
-      const salva=localStorage.getItem("loja_senha_adm");
-      if(!salva){
-        if(senha.length<4||senha!==$("admSenha2").value)throw new Error("senhas");
-        localStorage.setItem("loja_senha_adm",await hashSenha(senha));
-      }else if(await hashSenha(senha)!==salva)throw new Error("senha");
-      admLogado=true;renderAdm();}
-  }catch(e){$("admMsg").innerHTML=`<div class="erro">${e.message==="senhas"
-    ?"As senhas não conferem ou são curtas demais (mínimo 4 caracteres)."
+  try{await entrar($("admEmail").value,$("admSenha").value);}
+  catch(e){$("admMsg").innerHTML=`<div class="erro">${e.message==="sem-acesso"
+    ?"Este login ainda não tem loja. Fale com o dono do sistema."
     :"E-mail ou senha incorretos."}</div>`;}}
-function sairAdm(){admLogado=false;tokenAdm="";sessionStorage.removeItem("loja_token");renderAdm();}
+async function esqueciSenha(){
+  const email=$("admEmail").value.trim();
+  if(!email){$("admMsg").innerHTML=`<div class="erro">Digite o seu e-mail primeiro.</div>`;return;}
+  try{await iniciarFirebase();await auth.sendPasswordResetEmail(email);
+    $("admMsg").innerHTML=`<div class="ok">Enviamos um link para trocar a senha no seu e-mail.</div>`;}
+  catch(e){$("admMsg").innerHTML=`<div class="erro">Não consegui enviar. Confira o e-mail.</div>`;}}
 function msgAdm(texto,erro){const el=$("msgAdm");if(el)el.innerHTML=
   `<div class="${erro?"erro":"ok"}">${esc(texto)}</div>`;}
 async function salvarComAviso(fn){try{await fn();renderVitrine();renderAdm();}
   catch(e){msgAdm("Não consegui salvar. Confira a conexão e tente de novo.",true);}}
+async function acaoCriarAmostra(){
+  try{await criarLojaAmostra();await abrirPainelDaLoja("amostra");}
+  catch(e){msgAdm(e.message==="slug-existe"?"A loja de amostra já existe.":"Não consegui criar a loja de amostra.",true);}}
+function admSistema(){
+  $("conteudoAdm").innerHTML=`<div id="msgAdm"></div>
+   <div class="cartao"><h3>👑 Lojas do sistema</h3>
+    <p class="mutado">Você é o dono do sistema. Crie a loja de cada lojista que comprar,
+    entregue o link da loja e o login do Painel, e pause a loja de quem não pagar.</p>
+    <p style="margin-top:10px"><b>Link do Painel (o mesmo para todos os lojistas):</b><br>
+    <span style="word-break:break-all">${esc(linkPainel())}</span></p></div>
+   <button class="btn" onclick="novaLoja()">+ Nova loja de lojista</button>
+   ${!lojasSistema.some(l=>l.slug==="amostra")?`<button class="btn sec" style="margin-top:10px"
+     onclick="acaoCriarAmostra()">Criar loja de amostra</button>`:""}
+   <div style="margin-top:14px">${lojasSistema.map(l=>`<div class="cartao">
+     <h3>${esc(l.nome)} ${l.ativa?'<span class="status">ativa</span>':'<span class="status">pausada</span>'}</h3>
+     <p class="mutado">Lojista: ${esc(l.donoEmail||"—")}</p>
+     <p style="word-break:break-all"><b>Link da loja:</b> ${esc(linkLoja(l.slug))}</p>
+     <div class="acoes">
+       <button class="btn pequeno" onclick="abrirPainelDaLoja('${l.slug}')">Abrir Painel dela</button>
+       <a href="${esc(linkLoja(l.slug))}" target="_blank" rel="noopener" style="flex:1;min-width:110px">
+         <button class="btn sec pequeno">Ver vitrine</button></a>
+       <button class="btn ${l.ativa?"perigo":""} pequeno"
+         onclick="alternarLoja('${l.slug}',${!l.ativa})">${l.ativa?"Pausar loja":"Reativar loja"}</button>
+     </div></div>`).join("")||`<div class="cartao">Nenhuma loja criada ainda.</div>`}</div>`;}
+function novaLoja(){
+  abrirModal(`<button class="fechar" onclick="fecharModal()">✕</button><h2>Nova loja de lojista</h2>
+   <label>Nome da loja</label><input id="nlNome" placeholder="Ex.: Bijuterias da Maria"
+     oninput="$('nlSlug').value=slugify(this.value)">
+   <label>Final do link da loja</label><input id="nlSlug" placeholder="Ex.: bijuterias-da-maria">
+   <p class="mutado">O link fica: ${esc(linkLoja(""))}<b>final-do-link</b></p>
+   <label>E-mail do lojista (login do Painel)</label><input id="nlEmail" type="email">
+   <label>Senha temporária do lojista</label><input id="nlSenha" type="text" placeholder="Mínimo 6 caracteres">
+   <p class="mutado">Entregue essa senha ao lojista e peça para ele trocar depois em "Esqueci minha senha".</p>
+   <div id="nlMsg"></div>
+   <button class="btn" style="margin-top:14px" onclick="salvarNovaLoja()">Criar loja e login</button>`);}
+async function salvarNovaLoja(){
+  const nome=$("nlNome").value.trim(),slug=$("nlSlug").value.trim(),
+    email=$("nlEmail").value.trim(),senha=$("nlSenha").value;
+  if(!nome||!email.includes("@")||senha.length<6){
+    $("nlMsg").innerHTML=`<div class="erro">Preencha nome, e-mail válido e senha com 6+ caracteres.</div>`;return;}
+  try{
+    const s=await criarLojaComLojista(nome,slug,email,senha);
+    fecharModal();secaoAtual="sistema";renderAdm();
+    msgAdm("Loja criada! Link para divulgar: "+linkLoja(s)+" — Painel: "+linkPainel()+
+      " — Login do lojista: "+email);
+  }catch(e){
+    $("nlMsg").innerHTML=`<div class="erro">${e.message==="slug-existe"
+      ?"Já existe uma loja com esse final de link. Escolha outro."
+      :e.message==="email-existe"?"Já existe um login com esse e-mail."
+      :"Não consegui criar. Confira os dados e tente de novo."}</div>`;}}
 function admProdutos(){
   $("conteudoAdm").innerHTML=`<div id="msgAdm"></div>
    <button class="btn" onclick="editarProduto()">+ Novo produto</button>
@@ -445,9 +670,9 @@ function admProdutos(){
 async function adicionarCategoria(){const nome=$("novaCategoria").value.trim();if(!nome)return;
   const c={id:uid(),nome};DB.categories.push(c);await salvarComAviso(()=>gravar("categories",c));}
 async function apagarCategoria(id){DB.categories=DB.categories.filter(c=>c.id!==id);
-  await salvarComAviso(()=>apagar("categories",id));}
+  await salvarComAviso(()=>apagarItem("categories",id));}
 async function apagarProduto(id){if(!confirm("Apagar este produto?"))return;
-  DB.products=DB.products.filter(p=>p.id!==id);await salvarComAviso(()=>apagar("products",id));}
+  DB.products=DB.products.filter(p=>p.id!==id);await salvarComAviso(()=>apagarItem("products",id));}
 let fotoEditando="";
 function editarProduto(id){
   const p=DB.products.find(x=>x.id===id)||{id:"",nome:"",descricao:"",categoria:DB.categories[0]?.nome||"",
@@ -474,22 +699,20 @@ function editarProduto(id){
 function lerFoto(input,prevId,aoLer){
   const arq=input.files[0];if(!arq)return;
   const img=new Image();img.onload=()=>{
-    const escala=Math.min(1,800/Math.max(img.width,img.height));
-    const cv=document.createElement("canvas");
-    cv.width=img.width*escala;cv.height=img.height*escala;
-    cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height);
-    const url=cv.toDataURL("image/jpeg",.82);aoLer(url);
+    /* foto comprimida no navegador: cabe no banco grátis, sem precisar de Storage pago */
+    let lado=640,qualidade=.72,url="";
+    for(let tentativa=0;tentativa<6;tentativa++){
+      const escala=Math.min(1,lado/Math.max(img.width,img.height));
+      const cv=document.createElement("canvas");
+      cv.width=Math.max(1,Math.round(img.width*escala));
+      cv.height=Math.max(1,Math.round(img.height*escala));
+      cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height);
+      url=cv.toDataURL("image/jpeg",qualidade);
+      if(url.length<180000)break;
+      lado=Math.round(lado*.75);qualidade=Math.max(.45,qualidade-.08);}
+    aoLer(url);
     $(prevId).innerHTML=`<img src="${url}" style="width:100%;height:100%;object-fit:cover;border-radius:14px">`;};
   img.src=URL.createObjectURL(arq);}
-async function enviarFotoBanco(dataUrl){
-  if(!usaBanco||!dataUrl.startsWith("data:"))return dataUrl;
-  const blob=await(await fetch(dataUrl)).blob();
-  const nome="foto-"+uid()+".jpg";
-  const r=await fetch(CFG.supabaseUrl.replace(/\/$/,"")+"/storage/v1/object/loja-fotos/"+nome,
-    {method:"POST",headers:{"apikey":CFG.supabaseAnonKey,
-      "Authorization":"Bearer "+tokenAdm,"Content-Type":"image/jpeg"},body:blob});
-  if(!r.ok)throw new Error("foto");
-  return CFG.supabaseUrl.replace(/\/$/,"")+"/storage/v1/object/public/loja-fotos/"+nome;}
 async function salvarProduto(id){
   const preco=parseFloat($("prPreco").value.replace(",","."));
   if(!$("prNome").value.trim()||!(preco>0)){
@@ -498,7 +721,7 @@ async function salvarProduto(id){
     categoria:$("prCat").value,preco,
     precoAntigo:parseFloat($("prAntigo").value.replace(",","."))||0,
     estoque:parseInt($("prEstoque").value)||0,
-    foto:await enviarFotoBanco(fotoEditando),emoji:$("prEmoji").value||"🛍️",
+    foto:fotoEditando,emoji:$("prEmoji").value||"🛍️",
     ativo:$("prAtivo").checked};
   const i=DB.products.findIndex(x=>x.id===p.id);
   if(i>=0)DB.products[i]=p;else DB.products.push(p);
@@ -507,6 +730,8 @@ let logoEditando=null;
 function admLoja(){
   const s=DB.settings;if(logoEditando===null)logoEditando=s.logo||"";
   $("conteudoAdm").innerHTML=`<div id="msgAdm"></div><div class="cartao"><h3>🏪 Minha loja</h3>
+   <p class="mutado"><b>Link da sua loja para divulgar:</b><br>
+   <span style="word-break:break-all">${esc(linkLoja(slugAtual))}</span></p>
    <label>Nome da loja</label><input id="ljNome" value="${esc(s.nome)}">
    <label>Logo da loja</label>
    <div class="foto-preview" id="prevLogo">${logoEditando?`<img src="${esc(logoEditando)}" style="width:100%;height:100%;object-fit:cover;border-radius:14px">`:"🛍️"}</div>
@@ -523,15 +748,12 @@ function admLoja(){
    <label><input type="checkbox" id="ljRetirada" style="width:auto" ${s.retirada?"checked":""}> Permitir retirada no local</label>
    <button class="btn" style="margin-top:16px" onclick="salvarLoja()">Salvar loja</button></div>
    <div class="cartao"><h3>🗄️ Banco de dados</h3>
-   ${usaBanco?`<p class="mutado">Conectado. Produtos, pedidos e configurações valem em qualquer aparelho.</p>`
-   :`<p class="mutado">Sem banco conectado, a loja funciona neste aparelho. Para vender de verdade, com pedidos chegando de clientes e edição de qualquer aparelho, conecte o Supabase seguindo o passo a passo do arquivo README do repositório e cole aqui os dados do projeto.</p>
-     <label>Endereço do projeto (URL)</label><input id="bdUrl" placeholder="https://seuprojeto.supabase.co">
-     <label>Chave pública (anon / publishable)</label><input id="bdChave" placeholder="Cole a chave pública">
-     <button class="btn" style="margin-top:14px" onclick="conectarBanco()">Conectar banco de dados</button>`}
-   </div>`;}
+   <p class="mutado">${usaFirebase
+     ?"Conectado ao Firebase. Cada lojista tem login próprio, só vê a própria loja e os próprios pedidos."
+     :"Modo de teste neste aparelho, sem banco conectado. Para vender para vários lojistas, ligue o Firebase (grátis) seguindo o passo a passo do README do repositório."}</p></div>`;}
 async function salvarLoja(){
-  DB.settings={...DB.settings,nome:$("ljNome").value.trim()||"Loja Amostra",
-    logo:await enviarFotoBanco(logoEditando||""),cor:$("ljCor").value,
+  DB.settings={...DB.settings,nome:$("ljNome").value.trim()||DB.settings.nome,
+    logo:logoEditando||"",cor:$("ljCor").value,
     bannerTitulo:$("ljBannerT").value,bannerTexto:$("ljBannerX").value,
     whatsapp:$("ljWhats").value.replace(/\D/g,""),horario:$("ljHorario").value,
     chavePix:$("ljPix").value.trim(),aceitaPix:$("ljAceitaPix").checked,
@@ -539,12 +761,6 @@ async function salvarLoja(){
     pedidoMinimo:parseFloat($("ljMinimo").value.replace(",","."))||0,
     retirada:$("ljRetirada").checked};
   logoEditando=null;await salvarComAviso(gravarConfig);msgAdm("Loja salva. A vitrine já está atualizada.");}
-function conectarBanco(){
-  const url=$("bdUrl").value.trim(),chave=$("bdChave").value.trim();
-  if(!url.startsWith("https://")||chave.length<20){msgAdm("Confira o endereço e a chave pública.",true);return;}
-  localStorage.setItem("loja_config_banco",JSON.stringify({supabaseUrl:url,supabaseAnonKey:chave}));
-  alert("Banco conectado. A loja vai recarregar; entre no Painel com o e-mail e a senha do dono criados no Supabase.");
-  location.reload();}
 function admEntrega(){
   $("conteudoAdm").innerHTML=`<div id="msgAdm"></div>
    <button class="btn" onclick="editarZona()">+ Novo bairro / zona de entrega</button>
@@ -562,7 +778,7 @@ async function salvarZona(id){const z={id:id||uid(),nome:$("znNome").value.trim(
   const i=DB.zones.findIndex(x=>x.id===z.id);if(i>=0)DB.zones[i]=z;else DB.zones.push(z);
   fecharModal();await salvarComAviso(()=>gravar("zones",z));}
 async function apagarZona(id){if(!confirm("Apagar esta zona de entrega?"))return;
-  DB.zones=DB.zones.filter(z=>z.id!==id);await salvarComAviso(()=>apagar("zones",id));}
+  DB.zones=DB.zones.filter(z=>z.id!==id);await salvarComAviso(()=>apagarItem("zones",id));}
 function admCupons(){
   $("conteudoAdm").innerHTML=`<div id="msgAdm"></div>
    <button class="btn" onclick="editarCupom()">+ Novo cupom</button>
@@ -586,14 +802,14 @@ async function salvarCupom(id){const c={id:id||uid(),codigo:$("cpCodigo").value.
   const i=DB.coupons.findIndex(x=>x.id===c.id);if(i>=0)DB.coupons[i]=c;else DB.coupons.push(c);
   fecharModal();await salvarComAviso(()=>gravar("coupons",c));}
 async function apagarCupom(id){if(!confirm("Apagar este cupom?"))return;
-  DB.coupons=DB.coupons.filter(c=>c.id!==id);await salvarComAviso(()=>apagar("coupons",id));}
+  DB.coupons=DB.coupons.filter(c=>c.id!==id);await salvarComAviso(()=>apagarItem("coupons",id));}
 const STATUS={novo:"🆕 Novo",preparando:"👨‍🍳 Preparando",saiu:"🛵 Saiu para entrega",
   entregue:"✅ Entregue",cancelado:"❌ Cancelado"};
 function admPedidos(){
   $("conteudoAdm").innerHTML=`<div id="msgAdm"></div>`+(DB.orders.length?DB.orders.map(o=>`
    <div class="cartao"><h3>${esc(o.cliente)} <span class="status">${STATUS[o.status]||esc(o.status)}</span></h3>
     <p class="mutado">${new Date(o.data).toLocaleString("pt-BR")} • ${esc(o.telefone)}</p>
-    ${o.itens.map(i=>`<div class="linha"><span>${i.qtd}× ${esc(i.nome)}</span><b>${moeda(i.preco*i.qtd)}</b></div>`).join("")}
+    ${(o.itens||[]).map(i=>`<div class="linha"><span>${i.qtd}× ${esc(i.nome)}</span><b>${moeda(i.preco*i.qtd)}</b></div>`).join("")}
     <div class="linha"><span>Entrega: ${esc(o.entrega)}</span><b>${moeda(o.taxa)}</b></div>
     ${o.desconto?`<div class="linha"><span>Desconto</span><b>− ${moeda(o.desconto)}</b></div>`:""}
     <div class="linha total"><span>Total (${esc(o.pagamento)})</span><span>${moeda(o.total)}</span></div>
@@ -603,14 +819,25 @@ function admPedidos(){
     <select onchange="mudarStatusPedido('${o.id}',this.value)">
       ${Object.entries(STATUS).map(([k,v])=>`<option value="${k}" ${o.status===k?"selected":""}>${v}</option>`).join("")}
     </select>
-    <a href="https://wa.me/${esc(o.telefone.replace(/\D/g,""))}" target="_blank" rel="noopener">
+    <a href="https://wa.me/${esc(String(o.telefone).replace(/\D/g,""))}" target="_blank" rel="noopener">
       <button class="btn sec pequeno" style="margin-top:10px">💬 Falar com o cliente</button></a>
    </div>`).join(""):`<div class="cartao">Nenhum pedido ainda.</div>`);}
 async function mudarStatusPedido(id,status){
   const o=DB.orders.find(x=>x.id===id);if(!o)return;o.status=status;
-  await salvarComAviso(()=>gravar("orders",o));}
-carregar().then(()=>mostrar(MODO_PAINEL?"painel":"vitrine"))
- .catch(()=>{aplicarTema();renderVitrine();mostrar(MODO_PAINEL?"painel":"vitrine");});
+  await salvarComAviso(async()=>{
+    if(usaFirebase)await refLoja(slugAtual).collection("pedidos").doc(id).update({status});
+    else persistirLocal();});}
+
+/* ================= Início ================= */
+(async()=>{
+  try{
+    await carregarLoja(slugAtual,false);
+    if(MODO_PAINEL)await restaurarSessao();
+  }catch(e){/* sem banco ou loja inexistente: a tela mostra o aviso certo */}
+  renderVitrine();
+  mostrar(MODO_PAINEL?"painel":"vitrine");
+})();
+
 </script>
 </body>
 </html>

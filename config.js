@@ -1,8 +1,13 @@
-// Banco de dados da loja (Supabase).
-// Depois de criar o projeto no Supabase e rodar supabase/setup.sql,
-// cole aqui o endereço do projeto e a chave PÚBLICA (anon / publishable).
-// A chave pública pode ficar no site. NUNCA coloque a chave service_role aqui.
+// Banco de dados do sistema de lojas (Firebase, plano grátis Spark).
+// Depois de criar o projeto no Firebase seguindo o README, cole aqui a
+// configuração pública do aplicativo Web. Ela pode ficar no site: quem
+// protege os dados são as regras do arquivo firestore.rules.
+// NUNCA coloque aqui senha nem chave secreta de servidor.
 window.LOJA_CONFIG = {
-  supabaseUrl: "",
-  supabaseAnonKey: ""
+  firebaseConfig: {
+    apiKey: "",
+    authDomain: "",
+    projectId: "",
+    appId: ""
+  }
 };

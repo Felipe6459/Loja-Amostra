@@ -1,0 +1,109 @@
+rules_version = '2';
+
+// Sistema de lojas (multi-loja): isolamento real entre lojistas.
+// - Cliente (sem login): só lê a vitrine de loja ATIVA e cria pedido nela.
+//   Não lê pedido de ninguém e não edita nada (só baixa estoque ao pedir).
+// - Lojista (login): edita e lê somente a própria loja (donoUid == seu uid),
+//   e somente enquanto ela estiver ativa.
+// - Dono do sistema (superadmin): cria lojas/lojistas, pausa/reativa qualquer
+//   loja e enxerga tudo. Quem é superadmin fica no documento config/sistema,
+//   campo "superadmins" (lista de uids), criado manualmente no console.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function logado() {
+      return request.auth != null;
+    }
+    function ehSuper() {
+      return logado()
+        && exists(/databases/$(database)/documents/config/sistema)
+        && request.auth.uid in get(/databases/$(database)/documents/config/sistema).data.superadmins;
+    }
+    function loja(slug) {
+      return get(/databases/$(database)/documents/lojas/$(slug)).data;
+    }
+    function ehDono(slug) {
+      return logado() && loja(slug).donoUid == request.auth.uid;
+    }
+    function lojaAtiva(slug) {
+      return loja(slug).ativa == true;
+    }
+    function podeGerenciar(slug) {
+      return ehSuper() || (ehDono(slug) && lojaAtiva(slug));
+    }
+
+    // Configuração do sistema: ninguém lê nem escreve pelo site.
+    // Só o dono do projeto, pelo console do Firebase.
+    match /config/{doc} {
+      allow read, write: if false;
+    }
+
+    // Papel de cada login: lojista lê o próprio; superadmin cria/altera.
+    match /usuarios/{uid} {
+      allow get: if ehSuper() || (logado() && request.auth.uid == uid);
+      allow list: if ehSuper();
+      allow create, update, delete: if ehSuper();
+    }
+
+    match /lojas/{slug} {
+      // Vitrine pública lê a loja ativa; dono e superadmin leem sempre.
+      allow get: if resource.data.ativa == true
+        || ehSuper()
+        || (logado() && resource.data.donoUid == request.auth.uid);
+      // Listar lojas: só o dono do sistema.
+      allow list: if ehSuper();
+      // Criar loja: só o dono do sistema.
+      allow create: if ehSuper()
+        && request.resource.data.keys().hasAll(['ativa', 'donoUid', 'donoEmail', 'settings']);
+      // Lojista edita a própria loja ativa, sem trocar dono nem se reativar.
+      allow update: if ehSuper()
+        || (logado()
+            && resource.data.donoUid == request.auth.uid
+            && resource.data.ativa == true
+            && request.resource.data.donoUid == resource.data.donoUid
+            && request.resource.data.ativa == resource.data.ativa);
+      allow delete: if ehSuper();
+
+      // Categorias, zonas de entrega e cupons da loja.
+      match /{colecao}/{itemId} {
+        allow get, list: if colecao in ['categories', 'zones', 'coupons']
+          && (lojaAtiva(slug) || ehDono(slug) || ehSuper());
+        allow create, update, delete: if colecao in ['categories', 'zones', 'coupons']
+          && podeGerenciar(slug);
+      }
+
+      // Produtos: vitrine lê os da loja ativa; lojista gerencia os dele.
+      // Ao fechar pedido, o cliente só pode BAIXAR o estoque, nada mais.
+      match /products/{itemId} {
+        allow get, list: if lojaAtiva(slug) || ehDono(slug) || ehSuper();
+        allow create, delete: if podeGerenciar(slug);
+        allow update: if podeGerenciar(slug)
+          || (lojaAtiva(slug)
+              && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['estoque'])
+              && request.resource.data.estoque is number
+              && request.resource.data.estoque >= 0
+              && request.resource.data.estoque < resource.data.estoque);
+      }
+
+      // Pedidos: cliente cria na loja ativa; só o lojista da loja (ou o
+      // dono do sistema) lê e muda status. Cliente não lê pedido nenhum.
+      match /pedidos/{pedidoId} {
+        allow create: if lojaAtiva(slug)
+          && request.resource.data.status == 'novo'
+          && request.resource.data.cliente is string
+          && request.resource.data.cliente.size() > 0
+          && request.resource.data.cliente.size() < 120
+          && request.resource.data.telefone is string
+          && request.resource.data.telefone.size() < 30
+          && request.resource.data.total is number
+          && request.resource.data.total >= 0
+          && request.resource.data.itens is list
+          && request.resource.data.itens.size() > 0
+          && request.resource.data.itens.size() < 100;
+        allow get, list: if ehSuper() || ehDono(slug);
+        allow update: if podeGerenciar(slug);
+        allow delete: if ehSuper();
+      }
+    }
+  }
+}
