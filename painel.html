@@ -9,7 +9,7 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Painel da loja</title>
 <style>
-  html,body{margin:0;padding:0;height:100%;background:#f4f7f4}
+  html,body{margin:0;padding:0;height:100%;background:#faf8f5}
   iframe{display:block;width:100%;height:100%;border:0}
 </style>
 </head>
@@ -23,7 +23,7 @@
   // onde o dono do sistema cria o acesso de cada nova loja.
   var q=new URLSearchParams(location.search);
   var secao=(q.get("secao")||"").toLowerCase();
-  var VERSAO="20261230.3";
+  var VERSAO="20261230.4";
   var destino="index.html?v="+VERSAO+"#painel";
   if(location.hash==="#lojas"||location.hash==="#sistema"||secao==="lojas"||secao==="sistema")
     destino="index.html?v="+VERSAO+"&secao=lojas#painel";
