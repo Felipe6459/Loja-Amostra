@@ -7,7 +7,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="versao-loja" content="20261230.5">
+<meta name="versao-loja" content="20261230.6">
 <meta name="description" content="Loja virtual com entrega em Palmeira dos Índios e região. Peça pelo celular e pague no Pix.">
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap');
@@ -197,16 +197,32 @@ input:focus,select:focus,textarea:focus{border-color:var(--dourado);box-shadow:0
 .qtd-grande{display:flex;align-items:center;gap:16px;margin:18px 0}
 .qtd-grande button{width:46px;height:46px;border-radius:50%;border:1px solid var(--borda);background:#fff;font-size:1.35rem;font-weight:800}
 .qtd-grande b{font-size:1.2rem;min-width:28px;text-align:center}
+.conta-btn{background:#fff;border:1px solid var(--borda);border-radius:999px;padding:11px 16px;font-weight:800;color:var(--grafite);white-space:nowrap}
+.teste-banner{background:#fff8e1;border:1px solid #f3dd8f;color:#6b5410;border-radius:14px;padding:11px 14px;font-weight:700;margin-bottom:14px;font-size:.9rem}
+.pedido-novo{border:2px solid #c9a45c!important;box-shadow:0 12px 30px rgba(168,127,61,.22)}
+.badge-novo{background:#a8322a;color:#fff;border-radius:999px;padding:2px 9px;font-size:.75rem;font-weight:900}
+.pix-box{background:#fbf7ee;border:1px solid var(--borda);border-radius:18px;padding:18px;text-align:center;margin:14px 0}
+.pix-qr{display:grid;place-items:center;margin:12px auto;background:#fff;padding:14px;border-radius:16px;width:fit-content;max-width:100%}
+.pix-qr img,.pix-qr canvas{max-width:240px;width:240px;height:auto}
+.pix-codigo{font-size:.78rem;word-break:break-all;text-align:left;background:#fff}
+.comprovante-img{width:100%;max-height:360px;object-fit:contain;border-radius:14px;border:1px solid var(--borda);margin-top:10px;background:#fff}
+.botoes-sociais{position:fixed;right:16px;bottom:112px;z-index:45;display:flex;flex-direction:column;gap:10px}
+.botoes-sociais a{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font-size:26px;text-decoration:none;box-shadow:0 10px 26px rgba(16,24,40,.25);color:#fff}
+.btn-social-whats{background:#1faa55}
+.btn-social-insta{background:linear-gradient(45deg,#f9ce34,#ee2a7b,#6228d7)}
+.alerta-pedidos{background:linear-gradient(135deg,#c9a45c,#a87f3d);color:#fff;border-radius:18px;padding:17px 19px;font-weight:900;margin-bottom:14px;box-shadow:0 10px 26px rgba(168,127,61,.35)}
 </style>
 </head>
 <body>
 <header class="topo">
   <div class="logo" id="logoLoja">🛍️</div>
   <div><h1 id="nomeLoja">Loja Amostra</h1><small><span class="aberto">Aberta</span> · <span id="horarioLoja"></span></small></div>
+  <button class="conta-btn" id="btnConta" onclick="abrirConta()">👤 Entrar</button>
   <button class="carrinho-btn" id="btnCarrinho" onclick="abrirCarrinho()" aria-label="Carrinho" style="margin-left:auto">🛒<b id="qtdCarrinho" class="oculto">0</b></button>
 </header>
 <main>
   <section id="telaVitrine">
+    <div class="teste-banner oculto" id="bannerTeste">🧪 Modo de teste neste aparelho, sem banco conectado. Cadastro, compra e Pix funcionam aqui para testar; para valer de qualquer aparelho, ligue o Firebase grátis.</div>
     <div class="banner">
       <div class="selo">ENTREGA<br>LOCAL</div>
       <h2 id="bannerTitulo">Promoção da semana</h2>
@@ -219,10 +235,11 @@ input:focus,select:focus,textarea:focus{border-color:var(--dourado);box-shadow:0
     <p class="centro mutado" style="margin:22px 0" id="rodapeLoja"></p>
   </section>
   <section id="telaProduto" class="oculto"><div class="pagina-produto" id="paginaProduto"></div></section>
+  <section id="telaConta" class="oculto"><div id="conteudoConta" style="max-width:760px;margin:0 auto"></div></section>
   <section id="telaPainel" class="oculto">
     <div id="admLogin"></div>
     <div id="admArea" class="oculto">
-      <div class="painel-hero"><span class="versao-tag">VERSÃO NOVA · VISUAL ELEGANTE</span><h2>Painel da sua loja</h2><p>Produtos, pedidos e acessos de lojistas em um só lugar.</p></div>
+      <div class="painel-hero"><span class="versao-tag">VERSÃO NOVA · PIX E CADASTRO DO CLIENTE</span><h2>Painel da sua loja</h2><p>Produtos, pedidos e acessos de lojistas em um só lugar.</p></div>
       <button class="btn destaque oculto" id="btnLojasSistema" style="margin-bottom:12px" onclick="secaoAdm('sistema')">👑 Lojas do sistema — criar acesso de nova loja</button>
       <div class="painel-topo">
         <button class="btn" onclick="editarProduto()">+ Novo produto</button>
@@ -235,13 +252,14 @@ input:focus,select:focus,textarea:focus{border-color:var(--dourado);box-shadow:0
     </div>
   </section>
 </main>
+<div class="botoes-sociais oculto" id="botoesSociais"></div>
 <div class="rodape-fixo oculto" id="barraCarrinho"><div class="interno">
   <button class="btn" onclick="abrirCarrinho()" id="textoBarraCarrinho">Ver carrinho</button>
 </div></div>
 <div class="modal-fundo" id="modalFundo" onclick="if(event.target===this)fecharModal()">
   <div class="modal" id="modal"></div>
 </div>
-<script src="config.js?v=20261230.5"></script>
+<script src="config.js?v=20261230.6"></script>
 <script>
 "use strict";
 const $=id=>document.getElementById(id);
@@ -264,11 +282,13 @@ let usuario=null; /* {uid,email,papel:'super'|'lojista',lojaSlug} */
 let lojaMeta=null; /* {slug,ativa,donoUid,donoEmail} */
 let DB=null, carrinho={}, categoriaAtual="Todas", secaoAtual="produtos", cupomAplicado=null;
 let lojasSistema=[];
+let cliente=null; /* {uid,email,nome,telefone,endereco} */
+let minhasCompras=[];
 
 function semente(nome){return{
  settings:{nome:nome||"Loja Amostra",logo:"",cor:"#b08d4f",bannerTitulo:"Elegância para o seu lar",
   bannerTexto:"Peças selecionadas com entrega em Palmeira dos Índios e região. Pague no Pix ou na entrega.",
-  whatsapp:"",horario:"Seg a Sáb, 8h às 18h",chavePix:"",aceitaPix:true,aceitaEntrega:true,
+  whatsapp:"",instagram:"",mostrarWhats:true,mostrarInstagram:true,horario:"Seg a Sáb, 8h às 18h",chavePix:"",aceitaPix:true,aceitaEntrega:true,pixGateway:"chave",whatsappModo:"qr",avisoPedidoWhats:true,avisoPagamentoWhats:true,
   pedidoMinimo:0,retirada:true,enderecoRetirada:""},
  categories:[{id:"c1",nome:"Decoração"},{id:"c2",nome:"Iluminação"},{id:"c3",nome:"Bijuterias finas"},{id:"c4",nome:"Presentes"}],
  products:[
@@ -310,7 +330,8 @@ function sistemaLocal(){
       nova.orders=d.orders||[];nova.zones=d.zones&&d.zones.length?d.zones:nova.zones;
       nova.coupons=d.coupons&&d.coupons.length?d.coupons:nova.coupons;
       s.lojas.amostra.dados=nova;salvarLocalSistema(s);}}
-  if(!s){s={usuarios:{},lojas:{amostra:{slug:"amostra",ativa:true,donoEmail:"",dados:semente()}}};
+  if(s&&!s.clientes){s.clientes={};salvarLocalSistema(s);}
+  if(!s){s={usuarios:{},clientes:{},lojas:{amostra:{slug:"amostra",ativa:true,donoEmail:"",dados:semente()}}};
     salvarLocalSistema(s);}
   return s;}
 async function hashSenha(t){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t));
@@ -505,7 +526,303 @@ function baseLoja(){let b=location.pathname.replace(/(index|painel)\.html$/,"");
 function linkLoja(slug){return baseLoja()+"?loja="+slug;}
 function linkPainel(){return baseLoja()+"painel.html";}
 
+/* ================= Conta do cliente e Minhas compras ================= */
+function atualizarBotaoConta(){
+  const b=$("btnConta");if(!b)return;
+  b.textContent=cliente?("👤 "+(cliente.nome||cliente.email).split(" ")[0]):"👤 Entrar";
+  const bt=$("bannerTeste");if(bt)bt.classList.toggle("oculto",usaFirebase||MODO_PAINEL);}
+async function carregarMinhasCompras(){
+  minhasCompras=[];
+  if(!cliente)return minhasCompras;
+  if(usaFirebase){
+    await iniciarFirebase();
+    const snap=await fs.collectionGroup("pedidos").where("clienteUid","==",cliente.uid).get();
+    minhasCompras=snap.docs.map(d=>({id:d.id,...d.data()}));
+  }else{
+    const s=sistemaLocal();
+    for(const l of Object.values(s.lojas))
+      for(const o of (l.dados.orders||[]))
+        if(o.clienteEmail===cliente.email)minhasCompras.push({...o,lojaSlug:o.lojaSlug||l.slug,lojaNome:o.lojaNome||l.dados.settings.nome});
+  }
+  minhasCompras.sort((a,b)=>String(b.data).localeCompare(String(a.data)));
+  return minhasCompras;}
+async function criarContaCliente(nome,email,senha,telefone,endereco){
+  email=email.trim().toLowerCase();
+  if(usaFirebase){
+    await iniciarFirebase();
+    const cred=await auth.createUserWithEmailAndPassword(email,senha);
+    cliente={uid:cred.user.uid,email,nome,telefone,endereco};
+    await fs.collection("clientes").doc(cliente.uid).set({nome,email,telefone,endereco,
+      criadoEm:new Date().toISOString()});
+  }else{
+    const s=sistemaLocal();
+    if(s.clientes[email])throw new Error("email-existe");
+    s.clientes[email]={senhaHash:await hashSenha(senha),nome,telefone,endereco};
+    salvarLocalSistema(s);
+    cliente={uid:email,email,nome,telefone,endereco};
+    sessionStorage.setItem("sistema_cliente",email);
+  }
+  await carregarMinhasCompras();atualizarBotaoConta();}
+async function entrarCliente(email,senha){
+  email=email.trim().toLowerCase();
+  if(usaFirebase){
+    await iniciarFirebase();
+    const cred=await auth.signInWithEmailAndPassword(email,senha);
+    const doc=await fs.collection("clientes").doc(cred.user.uid).get();
+    if(!doc.exists){await auth.signOut();throw new Error("sem-cadastro");}
+    const d=doc.data();
+    cliente={uid:cred.user.uid,email,nome:d.nome||"",telefone:d.telefone||"",endereco:d.endereco||""};
+  }else{
+    const s=sistemaLocal(),c=s.clientes[email];
+    if(!c||c.senhaHash!==await hashSenha(senha))throw new Error("senha");
+    cliente={uid:email,email,nome:c.nome||"",telefone:c.telefone||"",endereco:c.endereco||""};
+    sessionStorage.setItem("sistema_cliente",email);
+  }
+  await carregarMinhasCompras();atualizarBotaoConta();}
+async function salvarDadosCliente(nome,telefone,endereco){
+  if(!cliente)return;
+  cliente={...cliente,nome,telefone,endereco};
+  if(usaFirebase)await fs.collection("clientes").doc(cliente.uid).update({nome,telefone,endereco});
+  else{const s=sistemaLocal();Object.assign(s.clientes[cliente.email],{nome,telefone,endereco});salvarLocalSistema(s);}
+  atualizarBotaoConta();renderBotoesSociais();}
+async function sairCliente(){
+  cliente=null;minhasCompras=[];
+  sessionStorage.removeItem("sistema_cliente");
+  if(usaFirebase&&auth&&!usuario)await auth.signOut();
+  atualizarBotaoConta();abrirConta();}
+async function restaurarCliente(){
+  try{
+    if(usaFirebase){
+      await iniciarFirebase();
+      const u=auth.currentUser||await new Promise(ok=>{const off=auth.onAuthStateChanged(x=>{off();ok(x);});});
+      if(!u)return;
+      const doc=await fs.collection("clientes").doc(u.uid).get();
+      if(!doc.exists)return;
+      const d=doc.data();
+      cliente={uid:u.uid,email:u.email,nome:d.nome||"",telefone:d.telefone||"",endereco:d.endereco||""};
+    }else{
+      const email=sessionStorage.getItem("sistema_cliente");
+      if(!email)return;
+      const c=sistemaLocal().clientes[email];
+      if(!c)return;
+      cliente={uid:email,email,nome:c.nome||"",telefone:c.telefone||"",endereco:c.endereco||""};
+    }
+    await carregarMinhasCompras();
+  }catch(e){}
+  atualizarBotaoConta();}
+const STATUS_TEXTO={novo:"🆕 Pedido novo",preparando:"👨‍🍳 Preparando",saiu:"🛵 Saiu para entrega",
+  entregue:"✅ Entregue",cancelado:"❌ Cancelado"};
+const PAGAMENTO_TEXTO={pendente:"⏳ Aguardando pagamento",
+  aguardando_conferencia:"🧾 Pagamento informado — a loja vai conferir",
+  conferido:"✅ Pagamento conferido pela loja",
+  a_receber_entrega:"💵 Pagar na entrega/retirada"};
+function textoStatusPedido(o){return STATUS_TEXTO[o.status]||o.status;}
+function textoPagamentoPedido(o){
+  if(o.pagamentoStatus)return PAGAMENTO_TEXTO[o.pagamentoStatus]||o.pagamentoStatus;
+  return o.pagamento==="Pix"?"⏳ Aguardando pagamento":"💵 Pagar na entrega/retirada";}
+async function abrirConta(){
+  if(MODO_PAINEL)return;
+  mostrar("conta");
+  if(!cliente){
+    $("conteudoConta").innerHTML=`
+     <button class="voltar-produto" onclick="voltarMostruario()">← Voltar à loja</button>
+     <div class="cartao login-cartao"><div class="login-icone">👤</div>
+      <h3 class="centro" style="font-size:1.35rem">Minha conta</h3>
+      <p class="mutado centro">Crie sua conta para acompanhar suas compras e comprar mais rápido.</p>
+      ${usaFirebase?"":`<div class="aviso">🧪 Modo de teste neste aparelho: a conta fica salva só aqui até ligar o Firebase.</div>`}
+      <label>Nome completo</label><input id="ctNome" autocomplete="name">
+      <label>E-mail</label><input id="ctEmail" type="email" autocomplete="email">
+      <label>Senha</label><input id="ctSenha" type="password" autocomplete="current-password">
+      <label>WhatsApp (com DDD)</label><input id="ctFone" inputmode="tel" autocomplete="tel">
+      <label>Endereço salvo para entrega</label>
+      <textarea id="ctEndereco" rows="2" placeholder="Rua, número, bairro, ponto de referência"></textarea>
+      <div id="ctMsg"></div>
+      <button class="btn" style="margin-top:14px" onclick="acaoCriarConta()">Criar minha conta</button>
+      <button class="btn sec" style="margin-top:10px" onclick="acaoEntrarCliente()">Já tenho conta — Entrar</button>
+      ${usaFirebase?`<button class="btn sec" style="margin-top:10px" onclick="acaoEsqueciCliente()">Esqueci minha senha</button>`:""}
+     </div>`;return;}
+  await carregarMinhasCompras();
+  $("conteudoConta").innerHTML=`
+   <button class="voltar-produto" onclick="voltarMostruario()">← Voltar à loja</button>
+   <div class="painel-hero"><span class="versao-tag">MINHA CONTA</span>
+     <h2>Olá, ${esc(cliente.nome||cliente.email)}</h2>
+     <p>${esc(cliente.email)}${usaFirebase?"":" · 🧪 modo de teste neste aparelho"}</p></div>
+   <div class="cartao"><h3>Meus dados de entrega</h3>
+     <label>Nome</label><input id="ctNome" value="${esc(cliente.nome)}">
+     <label>WhatsApp</label><input id="ctFone" inputmode="tel" value="${esc(cliente.telefone)}">
+     <label>Endereço salvo</label><textarea id="ctEndereco" rows="2">${esc(cliente.endereco)}</textarea>
+     <div id="ctMsg"></div>
+     <div class="acoes"><button class="btn pequeno" onclick="acaoSalvarDadosCliente()">Salvar meus dados</button>
+     <button class="btn sec pequeno" onclick="sairCliente()">Sair da conta</button></div></div>
+   <h2 class="secao-titulo">🧾 Minhas compras</h2>
+   ${minhasCompras.length?minhasCompras.map(o=>cartaoCompraCliente(o)).join("")
+     :`<div class="cartao centro"><div style="font-size:44px">🛍️</div><h3>Nenhuma compra ainda</h3>
+       <p class="mutado">Quando você comprar logado, suas compras aparecem aqui.</p>
+       <button class="btn" style="margin-top:12px" onclick="voltarMostruario()">Ver produtos</button></div>`}`;}
+function cartaoCompraCliente(o){
+  const pixPendente=o.pagamento==="Pix"&&o.pagamentoStatus!=="conferido"&&o.status!=="cancelado";
+  return `<div class="cartao">
+   <h3>${esc(o.lojaNome||"Loja")} <span class="status">${esc(textoStatusPedido(o))}</span></h3>
+   <p class="mutado">${new Date(o.data).toLocaleString("pt-BR")} · Pedido ${esc(String(o.id).slice(-6).toUpperCase())}</p>
+   ${(o.itens||[]).map(i=>`<div class="linha"><span>${i.qtd}× ${esc(i.nome)}</span><b>${moeda(i.preco*i.qtd)}</b></div>`).join("")}
+   <div class="linha"><span>Entrega: ${esc(o.entrega||"")}</span><b>${moeda(o.taxa||0)}</b></div>
+   ${o.desconto?`<div class="linha"><span>Desconto${o.cupom?" ("+esc(o.cupom)+")":""}</span><b>− ${moeda(o.desconto)}</b></div>`:""}
+   <div class="linha total"><span>Total (${esc(o.pagamento)})</span><span>${moeda(o.total)}</span></div>
+   ${o.endereco?`<p style="margin-top:8px">📍 ${esc(o.endereco)}</p>`:""}
+   <p style="margin-top:8px"><b>${esc(textoPagamentoPedido(o))}</b></p>
+   ${o.comprovante?`<img class="comprovante-img" src="${esc(o.comprovante)}" alt="Comprovante enviado">`:""}
+   ${pixPendente?`<div class="acoes">
+     <button class="btn pequeno" onclick="mostrarPixPedido('${esc(o.lojaSlug||slugAtual)}','${o.id}')">💠 Pagar no Pix</button>
+     <button class="btn sec pequeno" onclick="jaPagueiPedido('${esc(o.lojaSlug||slugAtual)}','${o.id}')">Já paguei</button>
+   </div>
+   <label>Enviar comprovante (foto)</label>
+   <input type="file" accept="image/*" onchange="enviarComprovante('${esc(o.lojaSlug||slugAtual)}','${o.id}',this)">`:""}
+  </div>`;}
+function msgConta(t,erro){const el=$("ctMsg");if(el)el.innerHTML=`<div class="${erro?"erro":"ok"}">${esc(t)}</div>`;}
+async function acaoCriarConta(){
+  const nome=$("ctNome").value.trim(),email=$("ctEmail").value.trim(),senha=$("ctSenha").value;
+  if(!nome||!email.includes("@")||senha.length<6){
+    msgConta("Preencha nome, e-mail válido e senha com 6+ caracteres.",true);return;}
+  try{await criarContaCliente(nome,email,senha,$("ctFone").value.trim(),$("ctEndereco").value.trim());
+    abrirConta();}
+  catch(e){msgConta(e.message==="email-existe"||String(e.code||"").includes("email-already")
+    ?"Já existe conta com esse e-mail. Toque em Entrar.":"Não consegui criar a conta. Tente de novo.",true);}}
+async function acaoEntrarCliente(){
+  try{await entrarCliente($("ctEmail").value,$("ctSenha").value);abrirConta();}
+  catch(e){msgConta(e.message==="sem-cadastro"
+    ?"Esse e-mail ainda não tem cadastro de cliente. Crie sua conta acima."
+    :"E-mail ou senha incorretos.",true);}}
+async function acaoEsqueciCliente(){
+  const email=$("ctEmail").value.trim();
+  if(!email){msgConta("Digite o seu e-mail primeiro.",true);return;}
+  try{await iniciarFirebase();await auth.sendPasswordResetEmail(email);
+    msgConta("Enviamos um link para trocar a senha no seu e-mail.");}
+  catch(e){msgConta("Não consegui enviar. Confira o e-mail.",true);}}
+async function acaoSalvarDadosCliente(){
+  try{await salvarDadosCliente($("ctNome").value.trim(),$("ctFone").value.trim(),$("ctEndereco").value.trim());
+    msgConta("Dados salvos. Eles já vêm preenchidos na próxima compra.");}
+  catch(e){msgConta("Não consegui salvar. Tente de novo.",true);}}
+
+/* ================= Pix copia-e-cola (BR Code) ================= */
+function campoPix(id,valor){return id+String(valor.length).padStart(2,"0")+valor;}
+function crc16Pix(texto){
+  let crc=0xFFFF;
+  for(let i=0;i<texto.length;i++){
+    crc^=texto.charCodeAt(i)<<8;
+    for(let j=0;j<8;j++)crc=(crc&0x8000)?((crc<<1)^0x1021):(crc<<1);
+    crc&=0xFFFF;}
+  return crc.toString(16).toUpperCase().padStart(4,"0");}
+function textoPix(s,limite){
+  return String(s||"LOJA").normalize("NFD").replace(/[\u0300-\u036f]/g,"")
+    .toUpperCase().replace(/[^A-Z0-9 ]/g,"").trim().slice(0,limite)||"LOJA";}
+function gerarPixCopiaCola(chave,valor,nomeLoja,txid){
+  chave=String(chave||"").trim();
+  if(!chave||!(valor>0))return "";
+  const conta=campoPix("00","br.gov.bcb.pix")+campoPix("01",chave);
+  const idTx=String(txid||"PEDIDO").replace(/[^A-Za-z0-9]/g,"").slice(0,25)||"PEDIDO";
+  let payload=campoPix("00","01")+campoPix("26",conta)+campoPix("52","0000")
+    +campoPix("53","986")+campoPix("54",Number(valor).toFixed(2))
+    +campoPix("58","BR")+campoPix("59",textoPix(nomeLoja,25))
+    +campoPix("60",textoPix("Palmeira dos Indios",15))
+    +campoPix("62",campoPix("05",idTx))+"6304";
+  return payload+crc16Pix(payload);}
+async function desenharQrPix(elementoId,texto){
+  const el=$(elementoId);if(!el||!texto)return;
+  el.innerHTML="";
+  try{
+    if(!window.QRCode)await carregarScript("https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js");
+    new QRCode(el,{text:texto,width:240,height:240,correctLevel:QRCode.CorrectLevel.M});
+  }catch(e){el.innerHTML=`<p class="mutado">Use o Pix copia-e-cola abaixo.</p>`;}}
+async function atualizarPedido(slug,id,campos){
+  if(usaFirebase){
+    await refLoja(slug).collection("pedidos").doc(id).update(campos);
+  }else{
+    const s=sistemaLocal(),l=s.lojas[slug];if(!l)return;
+    const o=(l.dados.orders||[]).find(x=>x.id===id);if(o)Object.assign(o,campos);
+    salvarLocalSistema(s);
+    if(slug===slugAtual&&DB){const d=DB.orders.find(x=>x.id===id);if(d)Object.assign(d,campos);}
+  }
+  const m=minhasCompras.find(x=>x.id===id);if(m)Object.assign(m,campos);}
+function acharPedidoConhecido(slug,id){
+  return minhasCompras.find(o=>o.id===id)
+    ||(DB?DB.orders.find(o=>o.id===id):null)
+    ||ultimoPedido;}
+let ultimoPedido=null;
+function blocoPixHtml(pedido,codigo){
+  return `<div class="pix-box">
+    <h3>💠 Pague no Pix: ${moeda(pedido.total)}</h3>
+    <p class="mutado">Aponte a câmera do aplicativo do banco para o QR code ou copie o código abaixo. O valor já vai exato.</p>
+    <div class="pix-qr" id="qrPixPedido"></div>
+    <label style="text-align:left">Pix copia-e-cola</label>
+    <textarea class="pix-codigo" id="pixCopiaCola" rows="4" readonly>${esc(codigo)}</textarea>
+    <button class="btn" style="margin-top:12px" onclick="copiarPix()">📋 Copiar Pix copia-e-cola</button>
+    <div id="pixMsg"></div>
+    <button class="btn sec" style="margin-top:10px" onclick="jaPagueiPedido('${esc(pedido.lojaSlug||slugAtual)}','${pedido.id}')">✅ Já paguei</button>
+    <label style="text-align:left">Enviar comprovante (foto)</label>
+    <input type="file" accept="image/*" onchange="enviarComprovante('${esc(pedido.lojaSlug||slugAtual)}','${pedido.id}',this)">
+    <p class="mutado" style="margin-top:10px">Depois que você pagar, a loja confere e confirma o pagamento no Painel dela.</p>
+  </div>`;}
+async function copiarPix(){
+  const el=$("pixCopiaCola");if(!el)return;
+  try{await navigator.clipboard.writeText(el.value);}
+  catch(e){el.select();document.execCommand("copy");}
+  const m=$("pixMsg");if(m)m.innerHTML=`<div class="ok">Pix copiado. Cole no aplicativo do seu banco.</div>`;}
+async function mostrarPixPedido(slug,id){
+  const pedido=acharPedidoConhecido(slug,id);
+  if(!pedido)return;
+  const codigo=pedido.pixCopiaCola||gerarPixCopiaCola(DB&&slug===slugAtual?DB.settings.chavePix:"",pedido.total,pedido.lojaNome,id);
+  abrirModal(`<button class="fechar" onclick="fecharModal()">✕</button><h2>Pagamento do pedido</h2>
+    ${codigo?blocoPixHtml(pedido,codigo)
+      :`<div class="aviso">Esta loja ainda não cadastrou a chave Pix no Painel. Chame a loja no WhatsApp para pagar.</div>`}
+    <button class="btn sec" onclick="fecharModal();abrirConta()">Ver minhas compras</button>`);
+  if(codigo)desenharQrPix("qrPixPedido",codigo);}
+async function jaPagueiPedido(slug,id){
+  try{
+    await atualizarPedido(slug,id,{clienteConfirmouPagamento:true,
+      pagamentoStatus:"aguardando_conferencia"});
+    const m=$("pixMsg");
+    if(m)m.innerHTML=`<div class="ok">Pronto! Avisamos a loja. Ela vai conferir o Pix e confirmar seu pagamento.</div>`;
+    else abrirConta();
+  }catch(e){alert("Não consegui avisar a loja. Tente de novo.");}}
+function enviarComprovante(slug,id,input){
+  const arq=input.files[0];if(!arq)return;
+  const img=new Image();
+  img.onload=async()=>{
+    let lado=900,qualidade=.72,url="";
+    for(let t=0;t<6;t++){
+      const escala=Math.min(1,lado/Math.max(img.width,img.height));
+      const cv=document.createElement("canvas");
+      cv.width=Math.max(1,Math.round(img.width*escala));
+      cv.height=Math.max(1,Math.round(img.height*escala));
+      cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height);
+      url=cv.toDataURL("image/jpeg",qualidade);
+      if(url.length<240000)break;
+      lado=Math.round(lado*.75);qualidade=Math.max(.45,qualidade-.08);}
+    try{
+      await atualizarPedido(slug,id,{comprovante:url,clienteConfirmouPagamento:true,
+        pagamentoStatus:"aguardando_conferencia"});
+      const m=$("pixMsg");
+      if(m)m.innerHTML=`<div class="ok">Comprovante enviado! A loja vai conferir e confirmar o pagamento.</div>`;
+      else abrirConta();
+    }catch(e){alert("Não consegui enviar o comprovante. Tente de novo.");}
+  };
+  img.src=URL.createObjectURL(arq);}
+
 /* ================= Vitrine ================= */
+function linkInstagramLoja(){
+  const s=DB?DB.settings:{};let v=String(s.instagram||"").trim();
+  if(!v)return "";
+  if(/^https?:\/\//i.test(v))return v;
+  v=v.replace(/^@/,"").replace(/[^A-Za-z0-9._]/g,"");
+  return v?"https://www.instagram.com/"+v+"/":"";}
+function renderBotoesSociais(){
+  const el=$("botoesSociais");if(!el)return;
+  const s=DB?DB.settings:{};
+  const whats=s.mostrarWhats!==false&&s.whatsapp?linkWhatsLoja("Olá, "+(s.nome||"loja")+"! Quero atendimento."):"";
+  const insta=s.mostrarInstagram!==false?linkInstagramLoja():"";
+  el.innerHTML=(whats?`<a class="btn-social-whats" target="_blank" rel="noopener" aria-label="Conversar no WhatsApp" title="Conversar no WhatsApp" href="${whats}">💬</a>`:"")
+    +(insta?`<a class="btn-social-insta" target="_blank" rel="noopener" aria-label="Seguir no Instagram" title="Siga no Instagram" href="${esc(insta)}">📷</a>`:"");
+  el.classList.toggle("oculto",MODO_PAINEL||(!whats&&!insta));}
 function aplicarTema(){
   const s=DB?DB.settings:semente().settings;
   document.documentElement.style.setProperty("--cor",s.cor||"#0a7d4f");
@@ -518,14 +835,18 @@ function aplicarTema(){
   const at=$("atendimentoLoja");
   if(at)at.innerHTML=`<div class="item"><b>🕐 Atendimento</b>${esc(s.horario||"Consulte o horário")}</div>
     <div class="item"><b>🚚 Entrega local</b>Palmeira dos Índios e região</div>
-    ${s.whatsapp?`<a class="item" style="text-decoration:none" target="_blank" rel="noopener" href="${linkWhatsLoja("Olá, "+s.nome+"! Quero atendimento.")}"><b>💬 WhatsApp</b>Compre pelo WhatsApp</a>`:`<div class="item"><b>💬 Atendimento</b>Pelo WhatsApp da loja</div>`}`;
-  $("rodapeLoja").textContent=s.nome+" • Entrega em Palmeira dos Índios e região"+(s.horario?" • "+s.horario:"");}
+    ${s.whatsapp&&s.mostrarWhats!==false?`<a class="item" style="text-decoration:none" target="_blank" rel="noopener" href="${linkWhatsLoja("Olá, "+s.nome+"! Quero atendimento.")}"><b>💬 WhatsApp</b>Conversar com a loja</a>`:`<div class="item"><b>💬 Atendimento</b>Pelo WhatsApp da loja</div>`}
+    ${linkInstagramLoja()&&s.mostrarInstagram!==false?`<a class="item" style="text-decoration:none" target="_blank" rel="noopener" href="${esc(linkInstagramLoja())}"><b>📷 Instagram</b>Siga no Instagram</a>`:""}`;
+  $("rodapeLoja").textContent=s.nome+" • Entrega em Palmeira dos Índios e região"+(s.horario?" • "+s.horario:"");
+  atualizarBotaoConta();}
 function mostrar(tela){
   if(tela==="painel"&&!MODO_PAINEL)tela="vitrine";
   $("telaVitrine").classList.toggle("oculto",tela!=="vitrine");
   $("telaProduto").classList.toggle("oculto",tela!=="produto");
+  $("telaConta").classList.toggle("oculto",tela!=="conta");
   $("telaPainel").classList.toggle("oculto",tela!=="painel");
   $("btnCarrinho").classList.toggle("oculto",tela==="painel");
+  $("btnConta").classList.toggle("oculto",tela==="painel");
   if(tela==="painel"){document.title="Painel — "+(DB?DB.settings.nome:"Loja");renderAdm();}
   window.scrollTo(0,0);}
 function blocoPreco(p){
@@ -649,15 +970,19 @@ function abrirCheckout(){
       <p>O pedido mínimo da loja é ${moeda(s.pedidoMinimo)}. Adicione mais itens para continuar.</p>
       <button class="btn" style="margin-top:14px" onclick="fecharModal()">Voltar à vitrine</button>`);return;}
   abrirModal(`<button class="fechar" onclick="fecharModal()">✕</button><h2>Finalizar pedido</h2>
-    <label>Seu nome</label><input id="ckNome" autocomplete="name">
-    <label>Seu WhatsApp (com DDD)</label><input id="ckFone" inputmode="tel" autocomplete="tel">
+    ${cliente?`<div class="ok">👤 Comprando como <b>${esc(cliente.nome||cliente.email)}</b>. Esta compra fica salva em <b>Minhas compras</b>.</div>`
+      :`<div class="aviso"><b>Crie sua conta para acompanhar esta compra</b> e ver seu histórico depois.
+        <div class="acoes"><button class="btn pequeno" onclick="fecharModal();abrirConta()">Criar conta / Entrar</button></div>
+        <span class="mutado">Se preferir, pode comprar como visitante, mas a compra não aparece no histórico.</span></div>`}
+    <label>Seu nome</label><input id="ckNome" autocomplete="name" value="${cliente?esc(cliente.nome):""}">
+    <label>Seu WhatsApp (com DDD)</label><input id="ckFone" inputmode="tel" autocomplete="tel" value="${cliente?esc(cliente.telefone):""}">
     <label>Como quer receber?</label>
     <select id="ckEntrega" onchange="atualizarTotalCheckout()">
       ${DB.zones.map(z=>`<option value="${z.id}">Entrega: ${esc(z.nome)} (+ ${moeda(z.taxa)})</option>`).join("")}
       ${s.retirada?`<option value="retirada">Retirar no local (sem taxa)</option>`:""}
     </select>
     <div id="ckEnderecoBox"><label>Endereço completo</label>
-      <textarea id="ckEndereco" rows="2" placeholder="Rua, número, bairro, ponto de referência"></textarea></div>
+      <textarea id="ckEndereco" rows="2" placeholder="Rua, número, bairro, ponto de referência">${cliente?esc(cliente.endereco):""}</textarea></div>
     <label>Forma de pagamento</label>
     <select id="ckPagamento">
       ${s.aceitaPix?`<option value="Pix">Pix</option>`:""}
@@ -668,6 +993,8 @@ function abrirCheckout(){
     ${desconto()?`<div class="linha"><span>Desconto</span><b>− ${moeda(desconto())}</b></div>`:""}
     <div class="linha"><span>Entrega</span><b id="ckTaxa"></b></div>
     <div class="linha total"><span>Total</span><span id="ckTotal"></span></div>
+    ${s.aceitaPix&&!s.chavePix?`<div class="aviso">⚠️ Esta loja ainda não cadastrou a chave Pix no Painel, então o Pix não pode ser gerado aqui. Escolha pagar na entrega ou chame a loja no WhatsApp.</div>`:""}
+    ${s.aceitaPix&&s.chavePix?`<div class="ok">💠 Pagando no Pix, o código com o valor exato aparece aqui na loja assim que você confirmar.</div>`:""}
     <div id="ckMsg"></div>
     <button class="btn" style="margin-top:14px" onclick="confirmarPedido()">Confirmar pedido</button>`);
   atualizarTotalCheckout();}
@@ -680,31 +1007,48 @@ function atualizarTotalCheckout(){
 async function confirmarPedido(){
   const nome=$("ckNome").value.trim(),fone=$("ckFone").value.trim();
   const entrega=$("ckEntrega").value,endereco=$("ckEndereco").value.trim();
+  const pagamento=$("ckPagamento").value;
   if(!nome||!fone||(entrega!=="retirada"&&!endereco)){
     $("ckMsg").innerHTML=`<div class="erro">Preencha nome, WhatsApp${entrega!=="retirada"?" e endereço":""}.</div>`;return;}
+  const s=DB.settings;
+  if(pagamento==="Pix"&&!s.chavePix){
+    $("ckMsg").innerHTML=`<div class="erro">Esta loja ainda não cadastrou a chave Pix no Painel. Escolha pagar na entrega ou chame a loja no WhatsApp.</div>`;return;}
   const zona=DB.zones.find(z=>z.id===entrega);
   const itens=itensCarrinho();
+  const total=subtotal()-desconto()+taxaCheckout();
   const pedido={id:uid(),data:new Date().toISOString(),cliente:nome,telefone:fone,
-    itens:itens.map(({p,qtd})=>({nome:p.nome,preco:p.preco,qtd})),
-    subtotal:subtotal(),desconto:desconto(),taxa:taxaCheckout(),
-    total:subtotal()-desconto()+taxaCheckout(),
+    clienteUid:cliente?cliente.uid:"",clienteEmail:cliente?cliente.email:"",
+    lojaSlug:slugAtual,lojaNome:s.nome,
+    itens:itens.map(({p,qtd})=>({produtoId:p.id,nome:p.nome,preco:p.preco,qtd})),
+    subtotal:subtotal(),desconto:desconto(),cupom:cupomAplicado?cupomAplicado.codigo:"",
+    taxa:taxaCheckout(),total,
     entrega:entrega==="retirada"?"Retirada no local":zona.nome,
     endereco:entrega==="retirada"?"":endereco,
-    pagamento:$("ckPagamento").value,observacao:$("ckObs").value.trim(),status:"novo"};
+    pagamento,observacao:$("ckObs").value.trim(),status:"novo",
+    pagamentoStatus:pagamento==="Pix"?"pendente":"a_receber_entrega",
+    clienteConfirmouPagamento:false,comprovante:"",pixCopiaCola:""};
+  if(pagamento==="Pix")pedido.pixCopiaCola=gerarPixCopiaCola(s.chavePix,total,s.nome,pedido.id);
   try{
     await gravarPedido(pedido);
     await baixarEstoque(itens);
+    if(cliente)await salvarDadosCliente(nome,fone,endereco||cliente.endereco);
   }catch(e){$("ckMsg").innerHTML=`<div class="erro">Não consegui enviar o pedido. Tente de novo.</div>`;return;}
+  ultimoPedido=pedido;
+  if(cliente)minhasCompras.unshift(pedido);
   carrinho={};cupomAplicado=null;atualizarBarra();renderVitrine();
-  const s=DB.settings;
-  const textoWhats=encodeURIComponent(`Olá, ${s.nome}! Fiz um pedido pelo site.\nNome: ${nome}\nTotal: ${moeda(pedido.total)}\nPagamento: ${pedido.pagamento}`);
+  const textoWhats=encodeURIComponent(`Olá, ${s.nome}! Fiz um pedido pelo site.\nNome: ${nome}\nTotal: ${moeda(pedido.total)}\nPagamento: ${pedido.pagamento}\nPedido: ${String(pedido.id).slice(-6).toUpperCase()}`);
   abrirModal(`<div class="centro"><div style="font-size:56px">✅</div><h2>Pedido recebido!</h2>
-    <p>Obrigado, ${esc(nome)}. Seu pedido de <b>${moeda(pedido.total)}</b> foi registrado.</p>
-    ${pedido.pagamento==="Pix"&&s.chavePix?`<div class="aviso">Pague no Pix usando a chave:<br><b>${esc(s.chavePix)}</b></div>`:""}
-    ${pedido.pagamento==="Pix"&&!s.chavePix?`<div class="aviso">A loja vai te passar a chave Pix pelo WhatsApp.</div>`:""}
-    ${s.whatsapp?`<a href="https://wa.me/${esc(s.whatsapp.replace(/\D/g,""))}?text=${textoWhats}" target="_blank" rel="noopener">
-      <button class="btn" style="margin-top:12px">💬 Avisar a loja no WhatsApp</button></a>`:""}
-    <button class="btn sec" style="margin-top:10px" onclick="fecharModal()">Voltar à vitrine</button></div>`);}
+    <p>Obrigado, ${esc(nome)}. Seu pedido de <b>${moeda(pedido.total)}</b> já caiu no Painel da loja, com endereço e itens.</p>
+    ${cliente?`<p class="mutado">Você acompanha esta compra em <b>Minhas compras</b>.</p>`
+      :`<p class="mutado">Você comprou como visitante. Crie sua conta para acompanhar as próximas compras.</p>`}
+    </div>
+    ${pedido.pagamento==="Pix"?blocoPixHtml(pedido,pedido.pixCopiaCola)
+      :`<div class="aviso">💵 Pagamento na entrega/retirada: <b>${moeda(pedido.total)}</b>. A loja vai preparar seu pedido.</div>`}
+    ${s.whatsapp?`<a href="https://wa.me/${esc(s.whatsapp.replace(/\D/g,""))}?text=${textoWhats}" target="_blank" rel="noopener" style="text-decoration:none">
+      <button class="btn whats">💬 Avisar a loja no WhatsApp</button></a>`:""}
+    ${cliente?`<button class="btn sec" style="margin-top:10px" onclick="fecharModal();abrirConta()">🧾 Ver minhas compras</button>`:""}
+    <button class="btn sec" style="margin-top:10px" onclick="fecharModal()">Voltar à vitrine</button>`);
+  if(pedido.pagamento==="Pix")desenharQrPix("qrPixPedido",pedido.pixCopiaCola);}
 
 /* ================= Painel ================= */
 function renderAdm(){
@@ -753,15 +1097,17 @@ function renderAdm(){
     <div><span class="mutado">Pedidos hoje</span><b>${pedidosHoje.length}</b></div>
     <div><span class="mutado">Vendas hoje</span><b>${moeda(pedidosHoje.reduce((s,o)=>s+o.total,0))}</b></div>
     <div><span class="mutado">Pedidos novos</span><b>${DB.orders.filter(o=>o.status==="novo").length}</b></div>`;
+  const qtdNovos=DB.orders.filter(o=>o.status==="novo").length;
   const secoes=[["produtos","🛍️ Produtos"],["loja","🏪 Minha loja"],["entrega","🛵 Entrega"],
-    ["cupons","🎟️ Cupons"],["pedidos","🧾 Pedidos"]];
+    ["cupons","🎟️ Cupons"],["pedidos","🧾 Pedidos"+(qtdNovos?" ("+qtdNovos+")":"")],
+    ["integracoes","🔌 Integrações"]];
   // "Lojas do sistema" fica só no botão amarelo fixo do topo (btnLojasSistema),
   // sem duplicar no menu abaixo.
   if(!secoes.some(([k])=>k===secaoAtual))secaoAtual=ehSuper()?"sistema":"produtos";
   $("menuAdm").innerHTML=secoes.map(([k,n])=>
     `<button class="${secaoAtual===k?"ativa":""}${k==="sistema"?" destaque-menu":""}" onclick="secaoAdm('${k}')">${n}</button>`).join("");
   ({produtos:admProdutos,loja:admLoja,entrega:admEntrega,cupons:admCupons,
-    pedidos:admPedidos,sistema:admSistema})[secaoAtual]();}
+    pedidos:admPedidos,sistema:admSistema,integracoes:admIntegracoes})[secaoAtual]();}
 function secaoAdm(k){secaoAtual=k;
   try{history.replaceState(null,"",k==="sistema"?"#lojas":"#painel");}catch(e){}
   renderAdm();window.scrollTo(0,0);}
@@ -927,6 +1273,9 @@ function admLoja(){
    <label>Título do banner de promoção</label><input id="ljBannerT" value="${esc(s.bannerTitulo)}">
    <label>Texto do banner</label><textarea id="ljBannerX" rows="2">${esc(s.bannerTexto)}</textarea>
    <label>WhatsApp da loja (DDD + número)</label><input id="ljWhats" inputmode="tel" value="${esc(s.whatsapp)}" placeholder="Ex.: 82999998888">
+   <label><input type="checkbox" id="ljMostrarWhats" style="width:auto" ${s.mostrarWhats!==false?"checked":""}> Mostrar botão de WhatsApp na vitrine</label>
+   <label>Instagram da loja (@usuário ou link)</label><input id="ljInstagram" value="${esc(s.instagram||"")}" placeholder="Ex.: @minhaloja">
+   <label><input type="checkbox" id="ljMostrarInstagram" style="width:auto" ${s.mostrarInstagram!==false?"checked":""}> Mostrar botão de Instagram na vitrine</label>
    <label>Horário de funcionamento</label><input id="ljHorario" value="${esc(s.horario)}">
    <label>Chave Pix para receber</label><input id="ljPix" value="${esc(s.chavePix)}" placeholder="Cole a chave Pix da loja">
    <label><input type="checkbox" id="ljAceitaPix" style="width:auto" ${s.aceitaPix?"checked":""}> Aceitar Pix</label>
@@ -942,12 +1291,92 @@ async function salvarLoja(){
   DB.settings={...DB.settings,nome:$("ljNome").value.trim()||DB.settings.nome,
     logo:logoEditando||"",cor:$("ljCor").value,
     bannerTitulo:$("ljBannerT").value,bannerTexto:$("ljBannerX").value,
-    whatsapp:$("ljWhats").value.replace(/\D/g,""),horario:$("ljHorario").value,
+    whatsapp:$("ljWhats").value.replace(/\D/g,""),instagram:$("ljInstagram").value.trim(),
+    mostrarWhats:$("ljMostrarWhats").checked,mostrarInstagram:$("ljMostrarInstagram").checked,
+    horario:$("ljHorario").value,
     chavePix:$("ljPix").value.trim(),aceitaPix:$("ljAceitaPix").checked,
     aceitaEntrega:$("ljAceitaEntrega").checked,
     pedidoMinimo:parseFloat($("ljMinimo").value.replace(",","."))||0,
     retirada:$("ljRetirada").checked};
   logoEditando=null;await salvarComAviso(gravarConfig);msgAdm("Loja salva. A vitrine já está atualizada.");}
+function admIntegracoes(){
+  const s=DB.settings;
+  $("conteudoAdm").innerHTML=`<div id="msgAdm"></div>
+   <div class="cartao"><h3>💠 Integração Pix</h3>
+    <p class="mutado"><b>Funcionando agora:</b> Pix copia-e-cola e QR code gerados na própria
+    loja, com o valor exato do pedido, usando a chave Pix cadastrada em
+    <b>Minha loja → Chave Pix</b>. O cliente paga, avisa "Já paguei" e pode enviar o
+    comprovante; você confere e confirma no Painel.</p>
+    <p class="mutado" style="margin-top:8px"><b>Confirmação automática</b> (a loja saber sozinha
+    que o Pix caiu, sem comprovante) precisa do <b>servidor de pagamentos do sistema</b>:
+    é ele que guarda a sua chave de API protegida, gera a cobrança no banco e recebe o
+    aviso de pagamento (webhook). Por segurança, a chave de API <b>nunca</b> fica no
+    navegador do cliente nem em texto aberto no banco.</p>
+    <label>Como você quer receber no Pix?</label>
+    <select id="intPixGateway">
+      <option value="chave" ${s.pixGateway==="chave"||!s.pixGateway?"selected":""}>Chave Pix da loja (funcionando agora)</option>
+      <option value="mercadopago" ${s.pixGateway==="mercadopago"?"selected":""}>Mercado Pago (confirmação automática)</option>
+      <option value="asaas" ${s.pixGateway==="asaas"?"selected":""}>Asaas (confirmação automática)</option>
+    </select>
+    <label>Chave de API do Mercado Pago ou do Asaas</label>
+    <input id="intPixApi" type="password" autocomplete="off" placeholder="Cole aqui quando o servidor de pagamentos estiver ligado">
+    <p class="mutado">🔒 Não cole sua chave de API em nenhum outro lugar. Quando o servidor
+    estiver ligado, ela é enviada direto para ele por conexão segura e fica guardada
+    protegida, nunca aparece na vitrine.</p>
+    <div id="intPixMsg"></div>
+    <button class="btn" style="margin-top:14px" onclick="salvarIntegracaoPix()">Salvar integração Pix</button>
+   </div>
+   <div class="cartao"><h3>💬 WhatsApp da loja</h3>
+    <p class="mutado"><b>Funcionando agora:</b> botão de conversar no WhatsApp na vitrine e
+    aviso do pedido pelo WhatsApp do cliente, usando o número cadastrado em
+    <b>Minha loja → WhatsApp da loja</b> ${s.whatsapp?"("+esc(s.whatsapp)+")":"(ainda não cadastrado)"}.</p>
+    <p class="mutado" style="margin-top:8px"><b>Aviso automático de pedido novo e pagamento</b>
+    no seu WhatsApp, igual ao bot do GestorPro, tem dois caminhos:</p>
+    <p class="mutado" style="margin-top:6px">1) <b>Ler QR code</b> para conectar o número da loja:
+    exige um servidor ligado o tempo todo mantendo a sessão de cada lojista, igual ao bot
+    no FadeHost. É o caminho mais simples, mas <b>não é oficial</b> e o número pode sofrer
+    bloqueio se abusar de mensagens.</p>
+    <p class="mutado" style="margin-top:6px">2) <b>API oficial do WhatsApp</b>: caminho oficial,
+    exige conta WhatsApp Business, número dedicado, modelos de mensagem aprovados e pode
+    ter custo por conversa.</p>
+    <label>Como quer conectar o WhatsApp da loja?</label>
+    <select id="intWhatsModo">
+      <option value="qr" ${s.whatsappModo!=="api"?"selected":""}>Ler QR code (servidor mantendo a sessão)</option>
+      <option value="api" ${s.whatsappModo==="api"?"selected":""}>API oficial do WhatsApp Business</option>
+    </select>
+    <label><input type="checkbox" id="intAvisoPedido" style="width:auto" ${s.avisoPedidoWhats!==false?"checked":""}> Avisar no WhatsApp quando chegar pedido novo</label>
+    <label><input type="checkbox" id="intAvisoPagamento" style="width:auto" ${s.avisoPagamentoWhats!==false?"checked":""}> Avisar no WhatsApp quando o cliente informar pagamento</label>
+    <div class="aviso">📱 <b>Status: ainda não conectado.</b> O QR code de conexão aparece aqui
+    quando o servidor do WhatsApp do sistema estiver ligado. Até lá, nenhum aviso automático
+    é enviado e nada fica fingido: os pedidos continuam chegando neste Painel com alerta.</div>
+    <div id="intWhatsMsg"></div>
+    <button class="btn" style="margin-top:8px" onclick="salvarIntegracaoWhats()">Salvar WhatsApp da loja</button>
+   </div>`;}
+async function salvarIntegracaoPix(){
+  const gateway=$("intPixGateway").value;
+  const api=$("intPixApi").value.trim();
+  DB.settings={...DB.settings,pixGateway:gateway};
+  await salvarComAviso(gravarConfig);
+  if(api){
+    /* Segurança: a chave de API NÃO é salva no navegador nem no banco público.
+       Ela só será enviada, por conexão segura, ao servidor de pagamentos
+       quando ele existir. Aqui ela é apagada da tela. */
+    $("intPixApi").value="";
+    $("intPixMsg").innerHTML=`<div class="aviso">🔒 Por segurança, sua chave de API <b>não foi salva</b> no site.
+      Ela só pode ser colada aqui quando o servidor de pagamentos estiver ligado, para ir direto
+      para o cofre do servidor. Sua escolha (${gateway==="asaas"?"Asaas":gateway==="mercadopago"?"Mercado Pago":"chave Pix"})
+      ficou salva e o Pix copia-e-cola continua funcionando.</div>`;
+  }else{
+    $("intPixMsg").innerHTML=`<div class="ok">Integração Pix salva. ${gateway==="chave"
+      ?"A loja recebe pela chave Pix cadastrada, com QR e copia-e-cola na tela do cliente."
+      :"Quando o servidor de pagamentos estiver ligado, você cola a chave de API aqui e a confirmação passa a ser automática."}</div>`;}}
+async function salvarIntegracaoWhats(){
+  DB.settings={...DB.settings,whatsappModo:$("intWhatsModo").value,
+    avisoPedidoWhats:$("intAvisoPedido").checked,
+    avisoPagamentoWhats:$("intAvisoPagamento").checked};
+  await salvarComAviso(gravarConfig);
+  $("intWhatsMsg").innerHTML=`<div class="ok">Preferência salva. Assim que o servidor do WhatsApp
+    estiver ligado, o QR code de conexão aparece nesta tela para você ler com o celular da loja.</div>`;}
 function admEntrega(){
   $("conteudoAdm").innerHTML=`<div id="msgAdm"></div>
    <button class="btn" onclick="editarZona()">+ Novo bairro / zona de entrega</button>
@@ -993,22 +1422,40 @@ async function apagarCupom(id){if(!confirm("Apagar este cupom?"))return;
 const STATUS={novo:"🆕 Novo",preparando:"👨‍🍳 Preparando",saiu:"🛵 Saiu para entrega",
   entregue:"✅ Entregue",cancelado:"❌ Cancelado"};
 function admPedidos(){
-  $("conteudoAdm").innerHTML=`<div id="msgAdm"></div>`+(DB.orders.length?DB.orders.map(o=>`
-   <div class="cartao"><h3>${esc(o.cliente)} <span class="status">${STATUS[o.status]||esc(o.status)}</span></h3>
-    <p class="mutado">${new Date(o.data).toLocaleString("pt-BR")} • ${esc(o.telefone)}</p>
+  const novos=DB.orders.filter(o=>o.status==="novo");
+  $("conteudoAdm").innerHTML=`<div id="msgAdm"></div>
+   ${novos.length?`<div class="alerta-pedidos">🔔 ${novos.length} ${novos.length===1?"pedido novo":"pedidos novos"} esperando! Confira endereço, itens e pagamento abaixo.</div>`:""}
+   ${usaFirebase?"":`<div class="aviso">🧪 Modo de teste neste aparelho: pedidos feitos neste celular aparecem aqui. Com o Firebase ligado, chegam de qualquer aparelho.</div>`}`
+   +(DB.orders.length?DB.orders.map(o=>`
+   <div class="cartao ${o.status==="novo"?"pedido-novo":""}">
+    <h3>${o.status==="novo"?'<span class="badge-novo">NOVO</span> ':""}${esc(o.cliente)} <span class="status">${STATUS[o.status]||esc(o.status)}</span></h3>
+    <p class="mutado">${new Date(o.data).toLocaleString("pt-BR")} • Pedido ${esc(String(o.id).slice(-6).toUpperCase())}</p>
+    <p>📱 ${esc(o.telefone)}${o.clienteEmail?`<br>✉️ ${esc(o.clienteEmail)}`:""}</p>
     ${(o.itens||[]).map(i=>`<div class="linha"><span>${i.qtd}× ${esc(i.nome)}</span><b>${moeda(i.preco*i.qtd)}</b></div>`).join("")}
-    <div class="linha"><span>Entrega: ${esc(o.entrega)}</span><b>${moeda(o.taxa)}</b></div>
-    ${o.desconto?`<div class="linha"><span>Desconto</span><b>− ${moeda(o.desconto)}</b></div>`:""}
+    <div class="linha"><span>Subtotal</span><b>${moeda(o.subtotal||o.total)}</b></div>
+    ${o.desconto?`<div class="linha"><span>Desconto${o.cupom?" ("+esc(o.cupom)+")":""}</span><b>− ${moeda(o.desconto)}</b></div>`:""}
+    <div class="linha"><span>Entrega: ${esc(o.entrega)}</span><b>${moeda(o.taxa||0)}</b></div>
     <div class="linha total"><span>Total (${esc(o.pagamento)})</span><span>${moeda(o.total)}</span></div>
-    ${o.endereco?`<p style="margin-top:8px">📍 ${esc(o.endereco)}</p>`:""}
+    ${o.endereco?`<p style="margin-top:8px">📍 <b>Endereço:</b> ${esc(o.endereco)}</p>`:`<p style="margin-top:8px">🏪 Retirada no local</p>`}
     ${o.observacao?`<p>📝 ${esc(o.observacao)}</p>`:""}
+    <p style="margin-top:10px"><b>Pagamento:</b> ${esc(textoPagamentoPedido(o))}
+      ${o.clienteConfirmouPagamento&&o.pagamentoStatus!=="conferido"?"<br>🧾 O cliente avisou que já pagou. Confira no seu banco.":""}</p>
+    ${o.comprovante?`<img class="comprovante-img" src="${esc(o.comprovante)}" alt="Comprovante do cliente">`:""}
+    ${o.pagamento==="Pix"&&o.pagamentoStatus!=="conferido"
+      ?`<button class="btn pequeno" style="margin-top:12px" onclick="conferirPagamentoPedido('${o.id}')">✅ Conferi o Pix — pagamento recebido</button>`:""}
     <label>Status do pedido</label>
     <select onchange="mudarStatusPedido('${o.id}',this.value)">
       ${Object.entries(STATUS).map(([k,v])=>`<option value="${k}" ${o.status===k?"selected":""}>${v}</option>`).join("")}
     </select>
-    <a href="https://wa.me/${esc(String(o.telefone).replace(/\D/g,""))}" target="_blank" rel="noopener">
+    <a href="https://wa.me/${esc(String(o.telefone).replace(/\D/g,""))}" target="_blank" rel="noopener" style="text-decoration:none">
       <button class="btn sec pequeno" style="margin-top:10px">💬 Falar com o cliente</button></a>
-   </div>`).join(""):`<div class="cartao">Nenhum pedido ainda.</div>`);}
+   </div>`).join(""):`<div class="cartao">Nenhum pedido ainda. Quando um cliente comprar, o pedido aparece aqui com endereço, itens e pagamento.</div>`);}
+async function conferirPagamentoPedido(id){
+  const o=DB.orders.find(x=>x.id===id);if(!o)return;
+  await salvarComAviso(async()=>{
+    await atualizarPedido(slugAtual,id,{pagamentoStatus:"conferido",clienteConfirmouPagamento:true});
+    o.pagamentoStatus="conferido";});
+  msgAdm("Pagamento conferido. O cliente já vê a confirmação em Minhas compras.");}
 async function mudarStatusPedido(id,status){
   const o=DB.orders.find(x=>x.id===id);if(!o)return;o.status=status;
   await salvarComAviso(async()=>{
@@ -1020,6 +1467,7 @@ async function mudarStatusPedido(id,status){
   try{
     await carregarLoja(slugAtual,false);
     if(MODO_PAINEL)await restaurarSessao();
+    else await restaurarCliente();
   }catch(e){/* sem banco ou loja inexistente: a tela mostra o aviso certo */}
   renderVitrine();
   mostrar(MODO_PAINEL?"painel":"vitrine");

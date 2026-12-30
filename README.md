@@ -20,13 +20,26 @@ lojistas** usando o mesmo site:
 - **Painel (um link só, para você e para todos os lojistas):**
   https://felipe6459.github.io/Loja-Amostra/painel.html
   A vitrine pública não tem botão de Painel.
-- **Cliente:** abre o link da loja, monta o carrinho, usa cupom, finaliza com
-  entrega por bairro ou retirada, Pix ou pagar na entrega — e o pedido cai
-  no Painel daquele lojista. Cliente não lê pedido de ninguém.
+- **Cliente:** abre o link da loja, pode **criar conta** (nome, e-mail,
+  senha, WhatsApp e endereço salvo), monta o carrinho, usa cupom e finaliza
+  com entrega por bairro ou retirada. Pagando no **Pix**, a própria loja
+  mostra o **QR code e o Pix copia-e-cola com o valor exato**, gerados a
+  partir da chave Pix que o lojista cadastrou no Painel dele. O cliente toca
+  em **"Já paguei"** e pode **enviar a foto do comprovante**; o lojista
+  confere no banco dele e confirma em **"Conferi o Pix"** no Painel.
+  O pedido cai no Painel daquele lojista com nome, telefone, endereço,
+  itens, valores, cupom e status, com **alerta de pedido novo**. Logado, o
+  cliente vê tudo em **"Minhas compras"**: itens, valor, endereço,
+  andamento do pedido e situação do pagamento. Comprar como visitante
+  continua permitido, mas não aparece no histórico. Cliente só lê os
+  pedidos dele; ninguém lê pedido dos outros.
 
 Os produtos, preços e bairros que vêm em cada loja nova são **de amostra**
-(mercadinho). O lojista troca tudo no Painel dele — por exemplo, categorias
-de bijuteria: brincos, colares, pulseiras, anéis.
+elegante. O lojista troca tudo no Painel dele — por exemplo, categorias
+de bijuteria: brincos, colares, pulseiras, anéis. Para o Pix funcionar, o
+lojista precisa cadastrar a **chave Pix dele** em Painel → Minha loja →
+Chave Pix. Sem chave cadastrada, a loja avisa no fechamento e não gera Pix
+falso.
 
 ## Banco de dados: Firebase grátis, separado do GestorPro
 
@@ -71,10 +84,47 @@ Se um dia apertar, aí se avalia o plano pago com o dinheiro das mensalidades.
    loja, final do link, e-mail e senha temporária do lojista. Entregue a ele
    o link da loja, o link do Painel e o login.
 
-Sem o Firebase ligado, o Painel abre em **modo de teste neste aparelho**:
-você cria seu login de dono do sistema, cria lojas e lojistas e testa tudo
-no seu celular. Os dados ficam só nesse aparelho; para vender de verdade,
-ligue o Firebase.
+Sem o Firebase ligado, o site abre em **modo de teste neste aparelho**
+(com aviso na tela): você cria seu login de dono do sistema, cria lojas e
+lojistas, cria conta de cliente, compra, gera o Pix copia-e-cola, envia
+comprovante e vê o pedido no Painel — tudo no seu celular. Os dados ficam
+só nesse aparelho; para vender de verdade, com cadastro e pedidos valendo
+de qualquer aparelho, ligue o Firebase pelos passos acima.
+
+## Pagamento Pix: etapa atual e próxima
+
+Nesta etapa o Pix é **copia-e-cola/QR gerado na loja** com a chave do
+lojista e valor exato do pedido, e a confirmação é **conferida pelo
+lojista** no Painel (o cliente avisa "Já paguei" e pode mandar o
+comprovante).
+
+No Painel → **Integrações → Integração Pix**, o lojista já escolhe como
+quer receber: **chave Pix da loja** (funcionando agora), **Mercado Pago**
+ou **Asaas** (confirmação automática). A confirmação automática, sem
+comprovante, depende do **servidor de pagamentos do sistema**: é ele que
+guarda a chave de API de cada lojista protegida, gera a cobrança no
+Mercado Pago/Asaas e recebe o aviso de pagamento (webhook) para marcar o
+pedido como pago sozinho. Por segurança, a chave de API **nunca** fica no
+navegador do cliente nem em texto aberto no banco — a tela de integração
+não salva chave nenhuma enquanto o servidor não existe.
+
+## WhatsApp da loja e Instagram
+
+Em Painel → **Minha loja**, o lojista cadastra o **WhatsApp** e o
+**Instagram** (@usuário ou link) e escolhe mostrar ou ocultar cada botão.
+Na vitrine aparecem botões flutuantes discretos de WhatsApp e Instagram
+(sem preencher, o botão não aparece), além de "Siga no Instagram" no bloco
+de atendimento.
+
+Em Painel → **Integrações → WhatsApp da loja** fica preparada a conexão
+para aviso automático de pedido novo/pagamento, igual ao bot do GestorPro.
+Dois caminhos: **ler QR code** (exige servidor ligado mantendo a sessão de
+cada lojista, como o bot no FadeHost; caminho não oficial, com risco de
+bloqueio do número) ou **API oficial do WhatsApp** (conta WhatsApp
+Business, número dedicado, modelos de mensagem aprovados e possível custo
+por conversa). Enquanto o servidor do WhatsApp não estiver ligado, a tela
+mostra "ainda não conectado" e nenhum aviso automático é fingido: o pedido
+continua chegando no Painel com alerta.
 
 ## Publicar no GitHub Pages
 

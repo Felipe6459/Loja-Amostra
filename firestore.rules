@@ -1,10 +1,13 @@
 rules_version = '2';
 
-// Sistema de lojas (multi-loja): isolamento real entre lojistas.
-// - Cliente (sem login): só lê a vitrine de loja ATIVA e cria pedido nela.
-//   Não lê pedido de ninguém e não edita nada (só baixa estoque ao pedir).
-// - Lojista (login): edita e lê somente a própria loja (donoUid == seu uid),
-//   e somente enquanto ela estiver ativa.
+// Sistema de lojas (multi-loja): isolamento real entre lojistas e clientes.
+// - Visitante (sem login): lê a vitrine de loja ATIVA e cria pedido nela.
+//   Não lê pedido de ninguém.
+// - Cliente (login próprio): lê SOMENTE os pedidos dele (clienteUid == uid),
+//   inclusive em "Minhas compras" (collectionGroup), e só pode informar
+//   pagamento/enviar comprovante nos pedidos dele.
+// - Lojista (login): edita e lê somente a própria loja e os pedidos dela,
+//   somente enquanto a loja estiver ativa.
 // - Dono do sistema (superadmin): cria lojas/lojistas, pausa/reativa qualquer
 //   loja e enxerga tudo. Quem é superadmin fica no documento config/sistema,
 //   campo "superadmins" (lista de uids), criado manualmente no console.
@@ -31,31 +34,68 @@ service cloud.firestore {
     function podeGerenciar(slug) {
       return ehSuper() || (ehDono(slug) && lojaAtiva(slug));
     }
+    function pedidoValido() {
+      return request.resource.data.status == 'novo'
+        && request.resource.data.cliente is string
+        && request.resource.data.cliente.size() > 0
+        && request.resource.data.cliente.size() < 120
+        && request.resource.data.telefone is string
+        && request.resource.data.telefone.size() < 30
+        && request.resource.data.total is number
+        && request.resource.data.total >= 0
+        && request.resource.data.itens is list
+        && request.resource.data.itens.size() > 0
+        && request.resource.data.itens.size() < 100
+        && request.resource.data.pagamentoStatus in ['pendente', 'a_receber_entrega']
+        // Pedido logado só pode ser criado em nome do próprio cliente;
+        // visitante cria com clienteUid vazio e não vê histórico.
+        && (request.resource.data.clienteUid == ''
+            || (logado() && request.resource.data.clienteUid == request.auth.uid));
+    }
+    function clienteInformandoPagamento() {
+      return logado()
+        && resource.data.clienteUid == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['comprovante', 'clienteConfirmouPagamento', 'pagamentoStatus'])
+        && request.resource.data.pagamentoStatus == 'aguardando_conferencia'
+        && request.resource.data.comprovante is string
+        && request.resource.data.comprovante.size() < 300000;
+    }
 
     // Configuração do sistema: ninguém lê nem escreve pelo site.
-    // Só o dono do projeto, pelo console do Firebase.
     match /config/{doc} {
       allow read, write: if false;
     }
 
-    // Papel de cada login: lojista lê o próprio; superadmin cria/altera.
+    // Papel de cada login de lojista/superadmin.
     match /usuarios/{uid} {
       allow get: if ehSuper() || (logado() && request.auth.uid == uid);
       allow list: if ehSuper();
       allow create, update, delete: if ehSuper();
     }
 
+    // Cadastro do cliente da loja: só ele lê e edita os próprios dados.
+    match /clientes/{uid} {
+      allow get: if ehSuper() || (logado() && request.auth.uid == uid);
+      allow list: if ehSuper();
+      allow create, update: if logado() && request.auth.uid == uid;
+      allow delete: if ehSuper();
+    }
+
+    // "Minhas compras": cliente lista somente os pedidos dele, em qualquer
+    // loja do sistema. A consulta do site filtra clienteUid == uid dele.
+    match /{caminho=**}/pedidos/{pedidoId} {
+      allow get, list: if logado()
+        && resource.data.clienteUid == request.auth.uid;
+    }
+
     match /lojas/{slug} {
-      // Vitrine pública lê a loja ativa; dono e superadmin leem sempre.
       allow get: if resource.data.ativa == true
         || ehSuper()
         || (logado() && resource.data.donoUid == request.auth.uid);
-      // Listar lojas: só o dono do sistema.
       allow list: if ehSuper();
-      // Criar loja: só o dono do sistema.
       allow create: if ehSuper()
         && request.resource.data.keys().hasAll(['ativa', 'donoUid', 'donoEmail', 'settings']);
-      // Lojista edita a própria loja ativa, sem trocar dono nem se reativar.
       allow update: if ehSuper()
         || (logado()
             && resource.data.donoUid == request.auth.uid
@@ -64,7 +104,6 @@ service cloud.firestore {
             && request.resource.data.ativa == resource.data.ativa);
       allow delete: if ehSuper();
 
-      // Categorias, zonas de entrega e cupons da loja.
       match /{colecao}/{itemId} {
         allow get, list: if colecao in ['categories', 'zones', 'coupons']
           && (lojaAtiva(slug) || ehDono(slug) || ehSuper());
@@ -72,8 +111,6 @@ service cloud.firestore {
           && podeGerenciar(slug);
       }
 
-      // Produtos: vitrine lê os da loja ativa; lojista gerencia os dele.
-      // Ao fechar pedido, o cliente só pode BAIXAR o estoque, nada mais.
       match /products/{itemId} {
         allow get, list: if lojaAtiva(slug) || ehDono(slug) || ehSuper();
         allow create, delete: if podeGerenciar(slug);
@@ -85,23 +122,16 @@ service cloud.firestore {
               && request.resource.data.estoque < resource.data.estoque);
       }
 
-      // Pedidos: cliente cria na loja ativa; só o lojista da loja (ou o
-      // dono do sistema) lê e muda status. Cliente não lê pedido nenhum.
+      // Pedidos da loja: cliente/visitante cria; lojista da loja e superadmin
+      // leem e mudam status/pagamento; cliente dono do pedido lê o dele e só
+      // informa pagamento/comprovante.
       match /pedidos/{pedidoId} {
-        allow create: if lojaAtiva(slug)
-          && request.resource.data.status == 'novo'
-          && request.resource.data.cliente is string
-          && request.resource.data.cliente.size() > 0
-          && request.resource.data.cliente.size() < 120
-          && request.resource.data.telefone is string
-          && request.resource.data.telefone.size() < 30
-          && request.resource.data.total is number
-          && request.resource.data.total >= 0
-          && request.resource.data.itens is list
-          && request.resource.data.itens.size() > 0
-          && request.resource.data.itens.size() < 100;
-        allow get, list: if ehSuper() || ehDono(slug);
-        allow update: if podeGerenciar(slug);
+        allow create: if lojaAtiva(slug) && pedidoValido();
+        allow get: if ehSuper() || ehDono(slug)
+          || (logado() && resource.data.clienteUid == request.auth.uid);
+        allow list: if ehSuper() || ehDono(slug)
+          || (logado() && resource.data.clienteUid == request.auth.uid);
+        allow update: if podeGerenciar(slug) || clienteInformandoPagamento();
         allow delete: if ehSuper();
       }
     }
