@@ -23,7 +23,7 @@
   // onde o dono do sistema cria o acesso de cada nova loja.
   var q=new URLSearchParams(location.search);
   var secao=(q.get("secao")||"").toLowerCase();
-  var VERSAO="20261230.9";
+  var VERSAO="20261230.10";
   var destino="index.html?v="+VERSAO+"#painel";
   if(location.hash==="#lojas"||location.hash==="#sistema"||secao==="lojas"||secao==="sistema")
     destino="index.html?v="+VERSAO+"&secao=lojas#painel";

@@ -7,7 +7,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="versao-loja" content="20261230.9">
+<meta name="versao-loja" content="20261230.10">
 <meta name="description" content="Loja virtual com entrega em Palmeira dos Índios e região. Peça pelo celular e pague no Pix.">
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap');
@@ -880,7 +880,8 @@ function aplicarTema(){
     </div></div>`;
   $("rodapeLoja").textContent=s.nome+" • Entrega em Palmeira dos Índios e região"+(s.horario?" • "+s.horario:"");
   atualizarBotaoConta();}
-function mostrar(tela){
+let posicaoMostruario=0;
+function mostrar(tela,manterPosicao){
   if(tela==="painel"&&!MODO_PAINEL)tela="vitrine";
   $("telaVitrine").classList.toggle("oculto",tela!=="vitrine");
   $("telaProduto").classList.toggle("oculto",tela!=="produto");
@@ -889,7 +890,7 @@ function mostrar(tela){
   $("btnCarrinho").classList.toggle("oculto",tela==="painel");
   $("btnConta").classList.toggle("oculto",tela==="painel");
   if(tela==="painel"){document.title="Painel — "+(DB?DB.settings.nome:"Loja");renderAdm();}
-  window.scrollTo(0,0);}
+  if(!manterPosicao)window.scrollTo(0,0);}
 function blocoPreco(p){
   const s=DB?DB.settings:{};const parcelas=p.preco>=90&&s.aceitaEntrega
     ?`<span class="parcelas">ou 3x de ${moeda(p.preco/3)} sem juros no cartão</span>`:"";
@@ -936,6 +937,7 @@ function renderVitrine(){
 let qtdDetalhe=1,produtoAberto=null;
 function detalheProduto(id){
   const p=DB.products.find(x=>x.id===id);if(!p)return;
+  posicaoMostruario=window.scrollY||window.pageYOffset||0;
   produtoAberto=id;qtdDetalhe=1;
   const desc=p.precoAntigo>p.preco?Math.round((1-p.preco/p.precoAntigo)*100):0;
   $("paginaProduto").innerHTML=`
@@ -963,7 +965,11 @@ function mudarQtdDetalhe(delta){const p=DB.products.find(x=>x.id===produtoAberto
   $("qtdDetalhe").textContent=qtdDetalhe;}
 function comprarDetalhe(){const p=DB.products.find(x=>x.id===produtoAberto);if(!p||p.estoque<=0)return;
   carrinho[p.id]=Math.min((carrinho[p.id]||0)+qtdDetalhe,p.estoque);atualizarBarra();abrirCarrinho();}
-function voltarMostruario(){mostrar("vitrine");renderVitrine();}
+function voltarMostruario(){
+  mostrar("vitrine",true);renderVitrine();
+  const destino=posicaoMostruario||0;
+  requestAnimationFrame(()=>{window.scrollTo(0,destino);
+    setTimeout(()=>window.scrollTo(0,destino),60);});}
 function itensCarrinho(){return Object.entries(carrinho).map(([id,qtd])=>
   ({p:DB.products.find(p=>p.id===id),qtd})).filter(x=>x.p&&x.qtd>0);}
 function subtotal(){return itensCarrinho().reduce((s,x)=>s+x.p.preco*x.qtd,0);}
