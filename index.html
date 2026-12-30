@@ -7,7 +7,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="versao-loja" content="20261230.11">
+<meta name="versao-loja" content="20261230.12">
 <meta name="description" content="Loja virtual com entrega em Palmeira dos Índios e região. Peça pelo celular e pague no Pix.">
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
@@ -246,14 +246,28 @@ img{max-width:100%}
 .esqueleto{pointer-events:none}.esqueleto .foto,.esqueleto .linha-esq{background:linear-gradient(100deg,#eee7dc 40%,#f7f2e9 50%,#eee7dc 60%);background-size:200% 100%}
 .esqueleto .info{gap:9px}.linha-esq{height:14px;border-radius:999px}.linha-esq.curta{width:45%}.linha-esq.preco-esq{width:62%;height:22px}.linha-esq.botao-esq{width:100%;height:42px;margin-top:8px}
 .cat-esq{display:inline-block;width:92px;height:40px;border-radius:999px;background:#eee7dc;flex:none}
+
+/* Correção v12: logo redondo sem esticar e topo equilibrado no celular.
+   Causa do oval: .topo>div{flex:1} também pegava o logo e esticava ele,
+   espremendo nome e horário. */
+.topo .logo{flex:0 0 48px;width:48px;height:48px;aspect-ratio:1/1;border-radius:50%}
+.topo .logo img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
+.topo .nome-loja-wrap{flex:1 1 auto;min-width:0}
+.topo h1{font-size:1.18rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topo small{font-size:.78rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.conta-btn{flex:none;padding:10px 13px;font-size:.92rem}
+.carrinho-btn{flex:none;width:46px;height:46px;margin-left:0!important}
+@media(max-width:420px){.topo{gap:9px;padding:12px 13px}.topo .logo{flex-basis:44px;width:44px;height:44px}.conta-btn{padding:9px 11px}}
+.foto-status{font-size:.88rem;font-weight:700;margin:6px 0;color:#8a6a33}
+.foto-status.erro-foto{color:#a8322a}
 </style>
 </head>
 <body>
 <header class="topo">
   <div class="logo" id="logoLoja">🛍️</div>
-  <div><h1 id="nomeLoja">Loja Amostra</h1><small><span class="aberto">Aberta</span> · <span id="horarioLoja"></span></small></div>
+  <div class="nome-loja-wrap"><h1 id="nomeLoja">Loja Amostra</h1><small><span class="aberto">Aberta</span> · <span id="horarioLoja"></span></small></div>
   <button class="conta-btn" id="btnConta" onclick="abrirConta()">👤 Entrar</button>
-  <button class="carrinho-btn" id="btnCarrinho" onclick="abrirCarrinho()" aria-label="Carrinho" style="margin-left:auto">🛒<b id="qtdCarrinho" class="oculto">0</b></button>
+  <button class="carrinho-btn" id="btnCarrinho" onclick="abrirCarrinho()" aria-label="Carrinho">🛒<b id="qtdCarrinho" class="oculto">0</b></button>
 </header>
 <main>
   <section id="telaVitrine">
@@ -294,7 +308,7 @@ img{max-width:100%}
 <div class="modal-fundo" id="modalFundo" onclick="if(event.target===this)fecharModal()">
   <div class="modal" id="modal"></div>
 </div>
-<script src="config.js?v=20261230.11"></script>
+<script src="config.js?v=20261230.12"></script>
 <script>
 "use strict";
 const $=id=>document.getElementById(id);
@@ -393,7 +407,7 @@ async function iniciarFirebase(comAuth){
 const refLoja=slug=>fs.collection("lojas").doc(slug);
 
 /* ================= Leitura da loja ================= */
-function chaveCacheVitrine(slug){return "vitrine_cache_v1_"+slug;}
+function chaveCacheVitrine(slug){return "vitrine_cache_v2_"+slug;}
 function lerCacheVitrine(slug){
   try{const c=JSON.parse(localStorage.getItem(chaveCacheVitrine(slug)));
     if(!c||!c.DB||!Array.isArray(c.DB.products))return null;
@@ -954,7 +968,7 @@ function fotoOtimizada(url,largura){
 function fotoProduto(p,grande,prioridade){
   if(!p.foto)return esc(p.emoji||"🛍️");
   const largura=grande?900:480;
-  return `<img src="${esc(fotoOtimizada(p.foto,largura))}" alt="${esc(p.nome)}" width="${largura}" height="${grande?900:360}" loading="${prioridade?"eager":"lazy"}" ${prioridade?'fetchpriority="high"':""} decoding="async">`;}
+  return `<img src="${esc(fotoOtimizada(p.foto,largura))}" alt="${esc(p.nome)}" width="${largura}" height="${grande?900:360}" loading="${prioridade?"eager":"lazy"}" ${prioridade?'fetchpriority="high"':""} decoding="async" onerror="this.outerHTML='<span aria-label=\"Foto indisponível\">${esc(p.emoji||"🛍️")}</span>'">`;}
 function renderVitrine(){
   aplicarTema();
   if(carregandoVitrine&&!DB)return; /* esqueleto inicial continua na tela */
@@ -1353,7 +1367,8 @@ function editarProduto(id){
    <h2>${id?"Editar produto":"Novo produto"}</h2>
    <label>Foto do produto</label>
    <div class="foto-preview" id="prevFoto">${fotoEditando?`<img src="${esc(fotoEditando)}" style="width:100%;height:100%;object-fit:cover;border-radius:14px">`:esc(p.emoji||"🛍️")}</div>
-   <input type="file" accept="image/*" onchange="lerFoto(this,'prevFoto',v=>fotoEditando=v)">
+   <input type="file" accept="image/*" onchange="lerFoto(this,'prevFoto',v=>fotoEditando=v,'fotoStatus')">
+   <div class="foto-status" id="fotoStatus"></div>
    ${fotoEditando?`<button class="btn sec pequeno" style="margin-top:8px" onclick="fotoEditando='';editarProduto('${id||""}')">Remover foto</button>`:""}
    <label>Nome do produto</label><input id="prNome" value="${esc(p.nome)}">
    <label>Descrição</label><textarea id="prDesc" rows="2">${esc(p.descricao)}</textarea>
@@ -1367,36 +1382,77 @@ function editarProduto(id){
    <label><input type="checkbox" id="prAtivo" style="width:auto" ${p.ativo?"checked":""}> Produto ativo na vitrine</label>
    <div id="prMsg"></div>
    <button class="btn" style="margin-top:14px" onclick="salvarProduto('${id||""}')">Salvar produto</button>`);}
-function lerFoto(input,prevId,aoLer){
-  const arq=input.files[0];if(!arq)return;
-  const img=new Image();img.onload=()=>{
-    /* foto comprimida no navegador: cabe no banco grátis, sem precisar de Storage pago */
-    let lado=640,qualidade=.72,url="";
-    for(let tentativa=0;tentativa<6;tentativa++){
-      const escala=Math.min(1,lado/Math.max(img.width,img.height));
-      const cv=document.createElement("canvas");
-      cv.width=Math.max(1,Math.round(img.width*escala));
-      cv.height=Math.max(1,Math.round(img.height*escala));
-      cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height);
-      url=cv.toDataURL("image/jpeg",qualidade);
-      if(url.length<180000)break;
-      lado=Math.round(lado*.75);qualidade=Math.max(.45,qualidade-.08);}
-    aoLer(url);
-    $(prevId).innerHTML=`<img src="${url}" style="width:100%;height:100%;object-fit:cover;border-radius:14px">`;};
-  img.src=URL.createObjectURL(arq);}
+let fotoPendente=null,fotoFalhou=false;
+function lerFoto(input,prevId,aoLer,statusId){
+  const arq=input.files&&input.files[0];if(!arq)return;
+  fotoFalhou=false;
+  const status=statusId?$(statusId):null;
+  if(status){status.className="foto-status";status.textContent="⏳ Lendo e comprimindo a foto... espere aparecer aqui antes de salvar.";}
+  const urlObj=URL.createObjectURL(arq);
+  fotoPendente=new Promise((resolve)=>{
+    const img=new Image();
+    img.onload=()=>{
+      try{
+        /* foto comprimida no navegador: cabe no banco grátis, sem Storage pago */
+        let lado=720,qualidade=.74,url="";
+        for(let tentativa=0;tentativa<10;tentativa++){
+          const escala=Math.min(1,lado/Math.max(img.width,img.height));
+          const cv=document.createElement("canvas");
+          cv.width=Math.max(1,Math.round(img.width*escala));
+          cv.height=Math.max(1,Math.round(img.height*escala));
+          const ctx=cv.getContext("2d");ctx.fillStyle="#ffffff";ctx.fillRect(0,0,cv.width,cv.height);
+          ctx.drawImage(img,0,0,cv.width,cv.height);
+          url=cv.toDataURL("image/jpeg",qualidade);
+          if(url&&url.length<180000)break;
+          lado=Math.max(240,Math.round(lado*.72));qualidade=Math.max(.42,qualidade-.07);}
+        if(!url||!url.startsWith("data:image/jpeg")||url.length>=900000)throw new Error("foto-grande");
+        aoLer(url);
+        $(prevId).innerHTML=`<img src="${url}" style="width:100%;height:100%;object-fit:cover;border-radius:14px">`;
+        if(status){status.className="foto-status";status.textContent="✅ Foto pronta. Agora toque em salvar.";}
+      }catch(e){
+        fotoFalhou=true;
+        if(status){status.className="foto-status erro-foto";
+          status.textContent="⚠️ Não consegui preparar esta foto (muito grande ou formato não aceito). Escolha outra foto, de preferência JPG ou PNG.";}
+      }finally{URL.revokeObjectURL(urlObj);resolve();}
+    };
+    img.onerror=()=>{
+      fotoFalhou=true;URL.revokeObjectURL(urlObj);
+      if(status){status.className="foto-status erro-foto";
+        status.textContent="⚠️ Este celular não conseguiu abrir esta foto. Escolha outra, de preferência JPG ou PNG (foto HEIC às vezes não abre).";}
+      resolve();};
+    img.src=urlObj;});
+  return fotoPendente;}
+async function esperarFoto(){
+  if(fotoPendente){try{await fotoPendente;}catch(e){} fotoPendente=null;}
+  return !fotoFalhou;}
 async function salvarProduto(id){
   const preco=parseFloat($("prPreco").value.replace(",","."));
   if(!$("prNome").value.trim()||!(preco>0)){
     $("prMsg").innerHTML=`<div class="erro">Preencha o nome e um preço válido.</div>`;return;}
+  if(!(await esperarFoto())){
+    $("prMsg").innerHTML=`<div class="erro">A foto escolhida não foi preparada. Escolha outra foto ou remova a foto antes de salvar — assim o produto não fica sem a foto que você queria.</div>`;return;}
   const p={id:id||uid(),nome:$("prNome").value.trim(),descricao:$("prDesc").value.trim(),
     categoria:$("prCat").value,preco,
     precoAntigo:parseFloat($("prAntigo").value.replace(",","."))||0,
     estoque:parseInt($("prEstoque").value)||0,
     foto:fotoEditando,emoji:$("prEmoji").value||"🛍️",
     ativo:$("prAtivo").checked};
-  const i=DB.products.findIndex(x=>x.id===p.id);
-  if(i>=0)DB.products[i]=p;else DB.products.push(p);
-  fecharModal();secaoAtual="produtos";await salvarComAviso(()=>gravar("products",p));}
+  $("prMsg").innerHTML=`<div class="aviso">⏳ Salvando produto${p.foto?" com a foto":""}...</div>`;
+  try{
+    await gravar("products",p);
+    if(usaFirebase&&p.foto){
+      /* confirma no banco que a foto foi gravada de verdade */
+      const conf=await refLoja(slugAtual).collection("products").doc(p.id).get();
+      const fotoGravada=conf.exists?(conf.data().foto||""):"";
+      if(fotoGravada.length!==p.foto.length)throw new Error("foto-nao-gravou");}
+    const i=DB.products.findIndex(x=>x.id===p.id);
+    if(i>=0)DB.products[i]=p;else DB.products.push(p);
+    salvarCacheVitrine(slugAtual);
+    fecharModal();secaoAtual="produtos";renderVitrine();renderAdm();
+    msgAdm(p.foto?"Produto salvo com a foto. Ela já aparece na vitrine.":"Produto salvo.");
+  }catch(e){
+    console.error(e);
+    $("prMsg").innerHTML=`<div class="erro">Não consegui salvar ${p.foto?"o produto com a foto":"o produto"} agora. Confira a internet e toque em Salvar de novo. Nada foi apagado e a foto continua escolhida aqui.</div>`;}}
 let logoEditando=null;
 function admLoja(){
   const s=DB.settings;if(logoEditando===null)logoEditando=s.logo||"";
@@ -1406,7 +1462,8 @@ function admLoja(){
    <label>Nome da loja</label><input id="ljNome" value="${esc(s.nome)}">
    <label>Logo da loja</label>
    <div class="foto-preview" id="prevLogo">${logoEditando?`<img src="${esc(logoEditando)}" style="width:100%;height:100%;object-fit:cover;border-radius:14px">`:"🛍️"}</div>
-   <input type="file" accept="image/*" onchange="lerFoto(this,'prevLogo',v=>logoEditando=v)">
+   <input type="file" accept="image/*" onchange="lerFoto(this,'prevLogo',v=>logoEditando=v,'logoStatus')">
+   <div class="foto-status" id="logoStatus"></div>
    <label>Cor principal</label><input id="ljCor" type="color" value="${esc(s.cor||"#0a7d4f")}" style="height:52px">
    <label>Título do banner de promoção</label><input id="ljBannerT" value="${esc(s.bannerTitulo)}">
    <label>Texto do banner</label><textarea id="ljBannerX" rows="2">${esc(s.bannerTexto)}</textarea>
@@ -1424,7 +1481,8 @@ function admLoja(){
    <div class="cartao"><h3>🔒 Acesso e segurança</h3>
    <p class="mutado">Cada lojista tem login próprio, só vê a própria loja e os próprios pedidos.</p></div>`;}
 async function salvarLoja(){
-  DB.settings={...DB.settings,nome:$("ljNome").value.trim()||DB.settings.nome,
+  if(!(await esperarFoto())){msgAdm("A foto do logo não foi preparada. Escolha outra foto ou salve sem trocar o logo.",true);return;}
+  const settings={...DB.settings,nome:$("ljNome").value.trim()||DB.settings.nome,
     logo:logoEditando||"",cor:$("ljCor").value,
     bannerTitulo:$("ljBannerT").value,bannerTexto:$("ljBannerX").value,
     whatsapp:$("ljWhats").value.replace(/\D/g,""),instagram:$("ljInstagram").value.trim(),
@@ -1434,7 +1492,17 @@ async function salvarLoja(){
     aceitaEntrega:$("ljAceitaEntrega").checked,
     pedidoMinimo:parseFloat($("ljMinimo").value.replace(",","."))||0,
     retirada:$("ljRetirada").checked};
-  logoEditando=null;await salvarComAviso(gravarConfig);msgAdm("Loja salva. A vitrine já está atualizada.");}
+  try{
+    const anterior=DB.settings;DB.settings=settings;
+    try{await gravarConfig();}catch(e){DB.settings=anterior;throw e;}
+    if(usaFirebase&&settings.logo){
+      const conf=await refLoja(slugAtual).get();
+      const logoGravado=conf.exists?((conf.data().settings||{}).logo||""):"";
+      if(logoGravado.length!==settings.logo.length)throw new Error("logo-nao-gravou");}
+    logoEditando=null;salvarCacheVitrine(slugAtual);renderVitrine();renderAdm();
+    msgAdm("Loja salva. A vitrine já está atualizada.");
+  }catch(e){console.error(e);
+    msgAdm("Não consegui salvar a loja agora. Confira a internet e toque em Salvar de novo.",true);}}
 function admIntegracoes(){
   const s=DB.settings;
   $("conteudoAdm").innerHTML=`<div id="msgAdm"></div>
