@@ -56,7 +56,11 @@ Limites do plano grátis que importam: 1 GiB de banco, 50 mil leituras e
 20 mil gravações por dia. Para começar e vender as primeiras lojas, sobra.
 Se um dia apertar, aí se avalia o plano pago com o dinheiro das mensalidades.
 
-### Ligar o Firebase (uma vez só)
+### Firebase já ligado
+
+Projeto **Loja-Amostra** (`loja-amostra`), plano Spark grátis: Authentication e-mail/senha ativado, Firestore em produção (southamerica-east1) com `firestore.rules` publicado, app Web registrado e configuração pública já preenchida em `config.js`. Falta só o primeiro dono: criar o usuário do Felipe no Firebase Authentication, copiar o UID e criar `config/sistema` (`superadmins=[UID]`) e `usuarios/{UID}` (`email`, `papel=super`, `lojaSlug=""`). Depois ele entra no Painel e toca em **Criar loja de amostra**.
+
+### Como o Firebase foi ligado (referência)
 
 1. Crie um projeto grátis em https://console.firebase.google.com
    (plano Spark; não precisa cadastrar cartão).

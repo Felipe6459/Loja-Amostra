@@ -7,7 +7,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="versao-loja" content="20261230.6">
+<meta name="versao-loja" content="20261230.7">
 <meta name="description" content="Loja virtual com entrega em Palmeira dos Índios e região. Peça pelo celular e pague no Pix.">
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap');
@@ -239,7 +239,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--dourado);box-shadow:0
   <section id="telaPainel" class="oculto">
     <div id="admLogin"></div>
     <div id="admArea" class="oculto">
-      <div class="painel-hero"><span class="versao-tag">VERSÃO NOVA · PIX E CADASTRO DO CLIENTE</span><h2>Painel da sua loja</h2><p>Produtos, pedidos e acessos de lojistas em um só lugar.</p></div>
+      <div class="painel-hero"><span class="versao-tag">BANCO CONECTADO · FIREBASE</span><h2>Painel da sua loja</h2><p>Produtos, pedidos e acessos de lojistas em um só lugar.</p></div>
       <button class="btn destaque oculto" id="btnLojasSistema" style="margin-bottom:12px" onclick="secaoAdm('sistema')">👑 Lojas do sistema — criar acesso de nova loja</button>
       <div class="painel-topo">
         <button class="btn" onclick="editarProduto()">+ Novo produto</button>
@@ -259,7 +259,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--dourado);box-shadow:0
 <div class="modal-fundo" id="modalFundo" onclick="if(event.target===this)fecharModal()">
   <div class="modal" id="modal"></div>
 </div>
-<script src="config.js?v=20261230.6"></script>
+<script src="config.js?v=20261230.7"></script>
 <script>
 "use strict";
 const $=id=>document.getElementById(id);
@@ -863,9 +863,12 @@ function renderVitrine(){
   if(!DB||!lojaMeta||!lojaMeta.ativa){
     $("categorias").innerHTML="";
     $("grade").innerHTML=`<div class="cartao centro" style="grid-column:1/-1">
-      <div style="font-size:48px">🏪</div><h3>${DB?"Loja temporariamente indisponível":"Loja não encontrada"}</h3>
+      <div style="font-size:48px">🏪</div><h3>${DB?"Loja temporariamente indisponível":(slugAtual==="amostra"?"Loja de amostra ainda não foi criada":"Loja não encontrada")}</h3>
       <p class="mutado">${DB?"Esta loja está pausada no momento. Volte mais tarde."
-        :"Confira o link da loja e tente de novo."}</p></div>`;
+        :(slugAtual==="amostra"
+          ?"O banco de dados já está conectado, mas a loja de amostra ainda não existe nele. O dono do sistema entra no Painel, depois de criar o login de dono, e toca em \"Criar loja de amostra\"."
+          :"Confira o link da loja e tente de novo.")}</p>
+      ${!DB&&slugAtual==="amostra"?`<a href="${esc(linkPainel())}" style="text-decoration:none"><button class="btn" style="margin-top:12px">Entrar no Painel do dono</button></a>`:""}</div>`;
     atualizarBarra();return;}
   const cats=["Todas",...DB.categories.map(c=>c.nome)];
   $("categorias").innerHTML=cats.map(c=>
@@ -1070,14 +1073,15 @@ function renderAdm(){
         <label>Repetir a senha</label><input id="admSenha2" type="password" autocomplete="new-password">
         <div id="admMsg"></div>
         <button class="btn" style="margin-top:14px" onclick="primeiroAcesso()">Criar meu login e entrar</button>`
-      :`<p class="mutado">Entre com o seu e-mail e a sua senha. Cada lojista só vê a própria loja.</p>
+      :`${usaFirebase?`<div class="aviso"><b>Banco conectado.</b> Entre com o e-mail e a senha criados no Firebase. <b>Primeiro acesso do dono do sistema:</b> primeiro crie o seu usuário no Firebase Authentication com a sua senha; depois os documentos iniciais do dono são criados no console com o seu UID. Só depois disso este login abre como dono do sistema e permite criar a loja de amostra e os acessos dos lojistas.</div>`:""}
+        <p class="mutado">Entre com o seu e-mail e a sua senha. Cada lojista só vê a própria loja.</p>
         <label>E-mail</label><input id="admEmail" type="email" autocomplete="username">
         <label>Senha</label><input id="admSenha" type="password" autocomplete="current-password">
         <div id="admMsg"></div>
         <button class="btn" style="margin-top:14px" onclick="entrarAdm()">Entrar no Painel</button>
         ${usaFirebase?`<button class="btn sec" style="margin-top:10px" onclick="esqueciSenha()">Esqueci minha senha</button>`:""}`}
       <p class="mutado" style="margin-top:12px">${usaFirebase
-        ?"Banco conectado: cada loja tem login próprio e dados separados."
+        ?"Banco conectado ao Firebase: cada loja tem login próprio e dados separados. A loja de amostra é criada pelo dono do sistema depois do primeiro login liberado."
         :"Modo de teste neste aparelho, sem banco conectado."}</p>
       </div>`;return;}
   if(!DB){
@@ -1120,7 +1124,7 @@ async function primeiroAcesso(){
 async function entrarAdm(){
   try{await entrar($("admEmail").value,$("admSenha").value);}
   catch(e){$("admMsg").innerHTML=`<div class="erro">${e.message==="sem-acesso"
-    ?"Este login ainda não tem loja. Fale com o dono do sistema."
+    ?"Este login existe, mas ainda não foi liberado como dono do sistema nem como lojista. Se você é o dono, falta criar os documentos iniciais no console do Firebase com o seu UID."
     :"E-mail ou senha incorretos."}</div>`;}}
 async function esqueciSenha(){
   const email=$("admEmail").value.trim();
