@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loja Amostra</title>
+<meta name="description" content="Loja virtual com entrega em Palmeira dos Índios e região. Peça pelo celular e pague no Pix.">
+<style>
+:root{--cor:#0a7d4f;--cor2:#065f3a;--fundo:#f4f6f4;--texto:#17211a;--muted:#5c6b60;--card:#fff;--borda:#dde5de;--perigo:#c0392b;--amarelo:#f5b301}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--fundo);color:var(--texto);padding-bottom:86px}
+button{font:inherit;cursor:pointer;border:0}
+input,select,textarea{font:inherit;width:100%;padding:13px;border:1.5px solid var(--borda);border-radius:12px;background:#fff;color:var(--texto)}
+label{font-weight:700;font-size:.92rem;display:block;margin:14px 0 6px}
+.topo{position:sticky;top:0;z-index:30;background:#fff;border-bottom:1px solid var(--borda);padding:10px 14px;display:flex;align-items:center;gap:10px}
+.logo{width:44px;height:44px;border-radius:12px;background:var(--cor);color:#fff;display:grid;place-items:center;font-size:24px;overflow:hidden;flex:none}
+.logo img{width:100%;height:100%;object-fit:cover}
+.topo h1{font-size:1.15rem;line-height:1.1}
+.topo small{color:var(--muted)}
+.abas{margin-left:auto;display:flex;background:var(--fundo);border-radius:999px;padding:4px}
+.abas button{padding:9px 14px;border-radius:999px;background:transparent;font-weight:800}
+.abas button.ativa{background:var(--cor);color:#fff}
+.carrinho-btn{position:relative;background:var(--fundo);border-radius:999px;padding:10px 13px;font-size:1.1rem}
+.carrinho-btn b{position:absolute;top:-5px;right:-5px;background:var(--perigo);color:#fff;border-radius:999px;font-size:.72rem;padding:2px 6px}
+main{max-width:980px;margin:0 auto;padding:14px}
+.banner{background:linear-gradient(135deg,var(--cor),var(--cor2));color:#fff;border-radius:20px;padding:24px 20px;position:relative;overflow:hidden}
+.banner h2{font-size:1.9rem;line-height:1.05;max-width:75%}
+.banner p{margin-top:8px;max-width:75%;opacity:.95}
+.selo{position:absolute;right:-18px;top:14px;background:var(--amarelo);color:#231a00;font-weight:900;padding:10px 22px;transform:rotate(12deg);border-radius:8px;text-align:center;font-size:.8rem}
+.busca{margin:16px 0 10px}
+.categorias{display:flex;gap:8px;overflow-x:auto;padding:4px 0 10px}
+.categorias button{flex:none;padding:10px 16px;border-radius:999px;background:#fff;border:1.5px solid var(--borda);font-weight:800}
+.categorias button.ativa{background:var(--cor);color:#fff;border-color:var(--cor)}
+.grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:12px}
+.produto{background:var(--card);border:1px solid var(--borda);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.produto .foto{aspect-ratio:1;background:#e8efe9;display:grid;place-items:center;font-size:64px;position:relative;cursor:pointer}
+.produto .foto img{width:100%;height:100%;object-fit:cover}
+.desconto{position:absolute;left:8px;top:8px;background:var(--perigo);color:#fff;font-weight:900;font-size:.78rem;padding:4px 8px;border-radius:999px}
+.esgotado{position:absolute;inset:0;background:rgba(20,25,20,.55);color:#fff;display:grid;place-items:center;font-weight:900;font-size:1.05rem}
+.produto .info{padding:11px;display:flex;flex-direction:column;gap:4px;flex:1}
+.produto h3{font-size:1rem}
+.produto .cat{color:var(--muted);font-size:.82rem}
+.preco-antigo{color:var(--muted);text-decoration:line-through;font-size:.9rem}
+.preco{font-size:1.25rem;font-weight:900;color:var(--cor2)}
+.btn{background:var(--cor);color:#fff;font-weight:900;padding:14px 18px;border-radius:14px;width:100%;font-size:1rem}
+.btn:disabled{background:#9db3a4}
+.btn.sec{background:#fff;color:var(--texto);border:1.5px solid var(--borda)}
+.btn.perigo{background:var(--perigo)}
+.btn.pequeno{padding:10px 12px;font-size:.92rem}
+.rodape-fixo{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--borda);padding:10px 14px;z-index:30}
+.rodape-fixo .interno{max-width:980px;margin:0 auto}
+.modal-fundo{position:fixed;inset:0;background:rgba(10,15,10,.55);z-index:50;display:none;align-items:flex-end;justify-content:center}
+.modal-fundo.aberto{display:flex}
+.modal{background:#fff;width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:20px}
+@media(min-width:700px){.modal-fundo{align-items:center}.modal{border-radius:22px}}
+.modal h2{margin-bottom:8px}
+.fechar{float:right;background:var(--fundo);border-radius:999px;width:38px;height:38px;font-size:1.1rem}
+.linha{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px dashed var(--borda)}
+.total{font-size:1.2rem;font-weight:900}
+.qtd{display:flex;align-items:center;gap:10px}
+.qtd button{width:36px;height:36px;border-radius:999px;background:var(--fundo);font-size:1.15rem;font-weight:900}
+.aviso{background:#fff7db;border:1px solid #ecd27a;padding:12px;border-radius:12px;margin:12px 0}
+.erro{background:#fdecea;border:1px solid #f2b8b2;padding:12px;border-radius:12px;margin:12px 0}
+.ok{background:#e6f5ec;border:1px solid #a9dcc0;padding:12px;border-radius:12px;margin:12px 0}
+.painel-topo{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.painel-topo .btn{width:auto;flex:1;min-width:150px}
+.menu-adm{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-bottom:16px}
+.menu-adm button{background:#fff;border:1.5px solid var(--borda);border-radius:16px;padding:18px 10px;font-weight:900;font-size:1rem}
+.menu-adm button.ativa{border-color:var(--cor);background:#e9f6ef}
+.cartao{background:#fff;border:1px solid var(--borda);border-radius:16px;padding:16px;margin-bottom:12px}
+.cartao h3{margin-bottom:6px}
+.acoes{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.acoes .btn{flex:1;min-width:110px}
+.resumo{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:16px}
+.resumo div{background:#fff;border:1px solid var(--borda);border-radius:16px;padding:16px}
+.resumo b{font-size:1.5rem;display:block;color:var(--cor2)}
+.status{font-size:.8rem;font-weight:900;padding:4px 10px;border-radius:999px;background:#eef3ee}
+.foto-preview{width:120px;height:120px;border-radius:14px;object-fit:cover;background:#e8efe9;display:grid;place-items:center;font-size:48px;margin:8px 0}
+.oculto{display:none!important}
+.centro{text-align:center}
+.mutado{color:var(--muted)}
+</style>
+</head>
+<body>
+<header class="topo">
+  <div class="logo" id="logoLoja">🛍️</div>
+  <div><h1 id="nomeLoja">Loja Amostra</h1><small id="horarioLoja"></small></div>
+  <nav class="abas">
+    <button id="abaVitrine" class="ativa" onclick="mostrar('vitrine')">🛍️ Vitrine</button>
+    <button id="abaPainel" onclick="mostrar('painel')">▦ Painel</button>
+  </nav>
+  <button class="carrinho-btn" onclick="abrirCarrinho()" aria-label="Carrinho">🛒<b id="qtdCarrinho" class="oculto">0</b></button>
+</header>
+
+<main>
+  <section id="telaVitrine">
+    <div class="banner">
+      <div class="selo">ENTREGA<br>LOCAL</div>
+      <h2 id="bannerTitulo">Promoção da semana</h2>
+      <p id="bannerTexto">Entrega em Palmeira dos Índios e região. Peça pelo celular e pague no Pix.</p>
+    </div>
+    <input class="busca" id="busca" type="search" placeholder="🔎 Buscar produto..." oninput="renderVitrine()">
+    <div class="categorias" id="categorias"></div>
+    <div class="grade" id="grade"></div>
+    <p class="centro mutado" style="margin:22px 0" id="rodapeLoja"></p>
+  </section>
+
+  <section id="telaPainel" class="oculto">
+    <div id="admLogin"></div>
+    <div id="admArea" class="oculto">
+      <div class="painel-topo">
+        <button class="btn" onclick="editarProduto()">+ Novo produto</button>
+        <button class="btn sec" onclick="secaoAdm('loja')">🏪 Minha loja</button>
+        <button class="btn sec" onclick="sairAdm()">Sair</button>
+      </div>
+      <div class="resumo" id="resumoAdm"></div>
+      <div class="menu-adm" id="menuAdm"></div>
+      <div id="conteudoAdm"></div>
+    </div>
+  </section>
+</main>
+
+<div class="rodape-fixo oculto" id="barraCarrinho"><div class="interno">
+  <button class="btn" onclick="abrirCarrinho()" id="textoBarraCarrinho">Ver carrinho</button>
+</div></div>
+
+<div class="modal-fundo" id="modalFundo" onclick="if(event.target===this)fecharModal()">
+  <div class="modal" id="modal"></div>
+</div>
+
+<script src="config.js"></script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const moeda=v=>"R$ "+Number(v||0).toFixed(2).replace(".",",");
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const hoje=()=>new Date().toISOString().slice(0,10);
+
+/* ---------- Dados de amostra (tudo editável no Painel) ---------- */
+function semente(){return{
+ settings:{nome:"Loja Amostra",logo:"",cor:"#0a7d4f",bannerTitulo:"Promoção da semana",
+  bannerTexto:"Entrega em Palmeira dos Índios e região. Peça pelo celular e pague no Pix.",
+  whatsapp:"",horario:"Seg a Sáb, 8h às 18h",chavePix:"",aceitaPix:true,aceitaEntrega:true,
+  pedidoMinimo:0,retirada:true,enderecoRetirada:""},
+ categories:[{id:"c1",nome:"Ofertas"},{id:"c2",nome:"Mercearia"},{id:"c3",nome:"Bebidas"},{id:"c4",nome:"Limpeza"}],
+ products:[
+  {id:"p1",nome:"Arroz branco 5kg",descricao:"Pacote de 5kg, tipo 1.",categoria:"Mercearia",preco:24.9,precoAntigo:29.9,estoque:20,foto:"",emoji:"🍚",ativo:true},
+  {id:"p2",nome:"Feijão carioca 1kg",descricao:"Pacote de 1kg.",categoria:"Mercearia",preco:8.49,precoAntigo:0,estoque:35,foto:"",emoji:"🫘",ativo:true},
+  {id:"p3",nome:"Refrigerante 2L",descricao:"Garrafa de 2 litros gelada.",categoria:"Bebidas",preco:9.99,precoAntigo:12.99,estoque:24,foto:"",emoji:"🥤",ativo:true},
+  {id:"p4",nome:"Suco de laranja 1L",descricao:"Caixa de 1 litro.",categoria:"Bebidas",preco:7.5,precoAntigo:0,estoque:0,foto:"",emoji:"🧃",ativo:true},
+  {id:"p5",nome:"Sabão em pó 1kg",descricao:"Caixa de 1kg.",categoria:"Limpeza",preco:14.9,precoAntigo:17.9,estoque:15,foto:"",emoji:"🧺",ativo:true},
+  {id:"p6",nome:"Café torrado 500g",descricao:"Pacote de 500g.",categoria:"Ofertas",preco:19.9,precoAntigo:24.9,estoque:12,foto:"",emoji:"☕",ativo:true}],
+ zones:[
+  {id:"z1",nome:"Centro — Palmeira dos Índios",taxa:5},
+  {id:"z2",nome:"São Cristóvão / Ribeira",taxa:6},
+  {id:"z3",nome:"Vila Maria / Natércio Viana",taxa:7},
+  {id:"z4",nome:"Juca Sampaio / São Francisco",taxa:7},
+  {id:"z5",nome:"Palmeira de Fora / Canafístula",taxa:10},
+  {id:"z6",nome:"Quebrangulo e região",taxa:15}],
+ coupons:[{id:"k1",codigo:"BEMVINDO10",tipo:"percentual",valor:10,ativo:true}],
+ orders:[]};}
+
+/* ---------- Banco de dados: Supabase (se conectado) ou aparelho ---------- */
+const cfgSalva=JSON.parse(localStorage.getItem("loja_config_banco")||"null");
+const CFG=cfgSalva||window.LOJA_CONFIG||{};
+const usaBanco=!!(CFG.supabaseUrl&&CFG.supabaseAnonKey);
+let tokenAdm=sessionStorage.getItem("loja_token")||"";
+let DB=semente(), carrinho={}, categoriaAtual="Todas", secaoAtual="produtos", cupomAplicado=null;
+
+async function apiBanco(caminho,opcoes={}){
+  const r=await fetch(CFG.supabaseUrl.replace(/\/$/,"")+caminho,{...opcoes,headers:{
+    "apikey":CFG.supabaseAnonKey,"Content-Type":"application/json",
+    "Authorization":"Bearer "+(tokenAdm||CFG.supabaseAnonKey),...(opcoes.headers||{})}});
+  if(!r.ok)throw new Error("Banco respondeu "+r.status);
+  const t=await r.text();return t?JSON.parse(t):null;}
+const TABELAS={categories:"loja_categories",products:"loja_products",zones:"loja_zones",coupons:"loja_coupons",orders:"loja_orders"};
+async function carregar(){
+  if(usaBanco){
+    const [s,...listas]=await Promise.all([
+      apiBanco("/rest/v1/loja_settings?id=eq.1&select=data"),
+      ...Object.values(TABELAS).map(t=>apiBanco("/rest/v1/"+t+"?select=data&order=criado_em.asc"))]);
+    if(s&&s[0])DB.settings={...DB.settings,...s[0].data};
+    Object.keys(TABELAS).forEach((k,i)=>{DB[k]=(listas[i]||[]).map(r=>r.data);});
+    if(!DB.products.length&&!tokenAdm){/* banco vazio: mostra amostra até o dono semear */}
+  }else{
+    const salvo=localStorage.getItem("loja_amostra_v1");
+    if(salvo)DB=JSON.parse(salvo);else salvarLocal();
+  }
+  aplicarTema();renderVitrine();renderAdm();}
+function salvarLocal(){localStorage.setItem("loja_amostra_v1",JSON.stringify(DB));}
+async function gravar(colecao,item){
+  if(!usaBanco){salvarLocal();return;}
+  await apiBanco("/rest/v1/"+TABELAS[colecao],{method:"POST",
+    headers:{"Prefer":"resolution=merge-duplicates"},
+    body:JSON.stringify({id:item.id,data:item})});}
+async function apagar(colecao,id){
+  if(!usaBanco){salvarLocal();return;}
+  await apiBanco("/rest/v1/"+TABELAS[colecao]+"?id=eq."+encodeURIComponent(id),{method:"DELETE"});}
+async function gravarConfig(){
+  if(!usaBanco){salvarLocal();return;}
+  await apiBanco("/rest/v1/loja_settings",{method:"POST",
+    headers:{"Prefer":"resolution=merge-duplicates"},
+    body:JSON.stringify({id:1,data:DB.settings})});}
+async function semearBanco(){
+  await gravarConfig();
+  for(const k of Object.keys(TABELAS))for(const item of DB[k])await gravar(k,item);}
+
+/* ---------- Vitrine ---------- */
+function aplicarTema(){
+  const s=DB.settings;
+  document.documentElement.style.setProperty("--cor",s.cor||"#0a7d4f");
+  document.title=s.nome;$("nomeLoja").textContent=s.nome;
+  $("horarioLoja").textContent=s.horario||"";
+  $("bannerTitulo").textContent=s.bannerTitulo;$("bannerTexto").textContent=s.bannerTexto;
+  $("logoLoja").innerHTML=s.logo?`<img src="${esc(s.logo)}" alt="">`:"🛍️";
+  $("rodapeLoja").textContent=s.nome+" • Entrega em Palmeira dos Índios e região"+(s.horario?" • "+s.horario:"");}
+function mostrar(tela){
+  $("telaVitrine").classList.toggle("oculto",tela!=="vitrine");
+  $("telaPainel").classList.toggle("oculto",tela!=="painel");
+  $("abaVitrine").classList.toggle("ativa",tela==="vitrine");
+  $("abaPainel").classList.toggle("ativa",tela==="painel");
+  if(tela==="painel")renderAdm();window.scrollTo(0,0);}
+function fotoProduto(p){return p.foto?`<img src="${esc(p.foto)}" alt="${esc(p.nome)}">`:esc(p.emoji||"🛍️");}
+function renderVitrine(){
+  aplicarTema();
+  const cats=["Todas",...DB.categories.map(c=>c.nome)];
+  $("categorias").innerHTML=cats.map(c=>
+    `<button class="${c===categoriaAtual?"ativa":""}" onclick="categoriaAtual='${esc(c)}';renderVitrine()">${esc(c)}</button>`).join("");
+  const busca=($("busca").value||"").toLowerCase();
+  const lista=DB.products.filter(p=>p.ativo&&(categoriaAtual==="Todas"||p.categoria===categoriaAtual)
+    &&p.nome.toLowerCase().includes(busca));
+  $("grade").innerHTML=lista.length?lista.map(p=>{
+    const desc=p.precoAntigo>p.preco?Math.round((1-p.preco/p.precoAntigo)*100):0;
+    return `<article class="produto">
+      <div class="foto" onclick="detalheProduto('${p.id}')">${fotoProduto(p)}
+        ${desc?`<span class="desconto">-${desc}%</span>`:""}
+        ${p.estoque<=0?`<span class="esgotado">ESGOTADO</span>`:""}</div>
+      <div class="info"><span class="cat">${esc(p.categoria)}</span><h3>${esc(p.nome)}</h3>
+        ${desc?`<span class="preco-antigo">${moeda(p.precoAntigo)}</span>`:""}
+        <span class="preco">${moeda(p.preco)}</span>
+        <button class="btn pequeno" ${p.estoque<=0?"disabled":""} onclick="adicionar('${p.id}')">
+          ${p.estoque<=0?"Esgotado":"Adicionar ao carrinho"}</button></div></article>`;}).join("")
+    :`<p class="mutado">Nenhum produto encontrado.</p>`;
+  atualizarBarra();}
+function detalheProduto(id){
+  const p=DB.products.find(x=>x.id===id);if(!p)return;
+  abrirModal(`<button class="fechar" onclick="fecharModal()">✕</button>
+    <div class="foto-preview" style="width:100%;height:240px;font-size:96px">${fotoProduto(p)}</div>
+    <h2>${esc(p.nome)}</h2><p class="mutado">${esc(p.categoria)}</p>
+    <p style="margin:10px 0">${esc(p.descricao||"")}</p>
+    ${p.precoAntigo>p.preco?`<span class="preco-antigo">${moeda(p.precoAntigo)}</span><br>`:""}
+    <span class="preco">${moeda(p.preco)}</span>
+    <p class="mutado">${p.estoque>0?p.estoque+" em estoque":"Esgotado no momento"}</p>
+    <button class="btn" style="margin-top:14px" ${p.estoque<=0?"disabled":""}
+      onclick="adicionar('${p.id}');fecharModal()">Adicionar ao carrinho</button>`);}
+function itensCarrinho(){return Object.entries(carrinho).map(([id,qtd])=>
+  ({p:DB.products.find(p=>p.id===id),qtd})).filter(x=>x.p&&x.qtd>0);}
+function subtotal(){return itensCarrinho().reduce((s,x)=>s+x.p.preco*x.qtd,0);}
+function desconto(){if(!cupomAplicado)return 0;
+  return cupomAplicado.tipo==="percentual"?subtotal()*cupomAplicado.valor/100
+    :Math.min(cupomAplicado.valor,subtotal());}
+function adicionar(id){const p=DB.products.find(x=>x.id===id);
+  if(!p||p.estoque<=0)return;
+  carrinho[id]=Math.min((carrinho[id]||0)+1,p.estoque);atualizarBarra();}
+function mudarQtd(id,delta){const p=DB.products.find(x=>x.id===id);
+  carrinho[id]=Math.max(0,Math.min((carrinho[id]||0)+delta,p?p.estoque:0));
+  if(!carrinho[id])delete carrinho[id];atualizarBarra();abrirCarrinho();}
+function atualizarBarra(){
+  const n=itensCarrinho().reduce((s,x)=>s+x.qtd,0);
+  $("qtdCarrinho").textContent=n;$("qtdCarrinho").classList.toggle("oculto",!n);
+  $("barraCarrinho").classList.toggle("oculto",!n);
+  $("textoBarraCarrinho").textContent=`Ver carrinho • ${n} ${n===1?"item":"itens"} • ${moeda(subtotal()-desconto())}`;}
+function abrirModal(html){$("modal").innerHTML=html;$("modalFundo").classList.add("aberto");}
+function fecharModal(){$("modalFundo").classList.remove("aberto");}
+function abrirCarrinho(){
+  const itens=itensCarrinho();
+  if(!itens.length){abrirModal(`<button class="fechar" onclick="fecharModal()">✕</button>
+    <h2>Carrinho vazio</h2><p>Adicione produtos da vitrine para começar.</p>`);return;}
+  abrirModal(`<button class="fechar" onclick="fecharModal()">✕</button><h2>Seu carrinho</h2>
+    ${itens.map(({p,qtd})=>`<div class="linha"><div><b>${esc(p.nome)}</b><br>
+      <span class="mutado">${moeda(p.preco)} cada</span>
+      <div class="qtd"><button onclick="mudarQtd('${p.id}',-1)">−</button><b>${qtd}</b>
+      <button onclick="mudarQtd('${p.id}',1)">+</button></div></div>
+      <b>${moeda(p.preco*qtd)}</b></div>`).join("")}
+    <label>Cupom de desconto</label>
+    <div style="display:flex;gap:8px"><input id="cupom" placeholder="Ex.: BEMVINDO10"
+      value="${cupomAplicado?esc(cupomAplicado.codigo):""}">
+      <button class="btn sec" style="width:auto" onclick="aplicarCupom()">Aplicar</button></div>
+    <div id="msgCupom"></div>
+    <div class="linha"><span>Subtotal</span><b>${moeda(subtotal())}</b></div>
+    ${desconto()?`<div class="linha"><span>Desconto</span><b>− ${moeda(desconto())}</b></div>`:""}
+    <div class="linha total"><span>Total sem entrega</span><span>${moeda(subtotal()-desconto())}</span></div>
+    <button class="btn" style="margin-top:14px" onclick="abrirCheckout()">Finalizar pedido</button>`);}
+function aplicarCupom(){
+  const cod=$("cupom").value.trim().toUpperCase();
+  const c=DB.coupons.find(x=>x.ativo&&x.codigo.toUpperCase()===cod);
+  cupomAplicado=c||null;abrirCarrinho();
+  if(!c)$("msgCupom").innerHTML=`<div class="erro">Cupom não encontrado.</div>`;}
+function abrirCheckout(){
+  const s=DB.settings;
+  if(s.pedidoMinimo>0&&subtotal()-desconto()<s.pedidoMinimo){
+    abrirModal(`<button class="fechar" onclick="fecharModal()">✕</button><h2>Pedido mínimo</h2>
+      <p>O pedido mínimo da loja é ${moeda(s.pedidoMinimo)}. Adicione mais itens para continuar.</p>
+      <button class="btn" style="margin-top:14px" onclick="fecharModal()">Voltar à vitrine</button>`);return;}
+  abrirModal(`<button class="fechar" onclick="fecharModal()">✕</button><h2>Finalizar pedido</h2>
+    <label>Seu nome</label><input id="ckNome" autocomplete="name">
+    <label>Seu WhatsApp (com DDD)</label><input id="ckFone" inputmode="tel" autocomplete="tel">
+    <label>Como quer receber?</label>
+    <select id="ckEntrega" onchange="atualizarTotalCheckout()">
+      ${DB.zones.map(z=>`<option value="${z.id}">Entrega: ${esc(z.nome)} (+ ${moeda(z.taxa)})</option>`).join("")}
+      ${s.retirada?`<option value="retirada">Retirar no local (sem taxa)</option>`:""}
+    </select>
+    <div id="ckEnderecoBox"><label>Endereço completo</label>
+      <textarea id="ckEndereco" rows="2" placeholder="Rua, número, bairro, ponto de referência"></textarea></div>
+    <label>Forma de pagamento</label>
+    <select id="ckPagamento">
+      ${s.aceitaPix?`<option value="Pix">Pix</option>`:""}
+      ${s.aceitaEntrega?`<option value="Pagar na entrega">Pagar na entrega (dinheiro ou cartão)</option>`:""}
+    </select>
+    <label>Observação (opcional)</label><textarea id="ckObs" rows="2"></textarea>
+    <div class="linha"><span>Produtos</span><b>${moeda(subtotal())}</b></div>
+    ${desconto()?`<div class="linha"><span>Desconto</span><b>− ${moeda(desconto())}</b></div>`:""}
+    <div class="linha"><span>Entrega</span><b id="ckTaxa"></b></div>
+    <div class="linha total"><span>Total</span><span id="ckTotal"></span></div>
+    <div id="ckMsg"></div>
+    <button class="btn" style="margin-top:14px" onclick="confirmarPedido()">Confirmar pedido</button>`);
+  atualizarTotalCheckout();}
+function taxaCheckout(){const v=$("ckEntrega").value;
+  if(v==="retirada")return 0;const z=DB.zones.find(z=>z.id===v);return z?z.taxa:0;}
+function atualizarTotalCheckout(){
+  $("ckEnderecoBox").style.display=$("ckEntrega").value==="retirada"?"none":"block";
+  $("ckTaxa").textContent=moeda(taxaCheckout());
+  $("ckTotal").textContent=moeda(subtotal()-desconto()+taxaCheckout());}
+async function confirmarPedido(){
+  const nome=$("ckNome").value.trim(),fone=$("ckFone").value.trim();
+  const entrega=$("ckEntrega").value,endereco=$("ckEndereco").value.trim();
+  if(!nome||!fone||(entrega!=="retirada"&&!endereco)){
+    $("ckMsg").innerHTML=`<div class="erro">Preencha nome, WhatsApp${entrega!=="retirada"?" e endereço":""}.</div>`;return;}
+  const zona=DB.zones.find(z=>z.id===entrega);
+  const pedido={id:uid(),data:new Date().toISOString(),cliente:nome,telefone:fone,
+    itens:itensCarrinho().map(({p,qtd})=>({nome:p.nome,preco:p.preco,qtd})),
+    subtotal:subtotal(),desconto:desconto(),taxa:taxaCheckout(),
+    total:subtotal()-desconto()+taxaCheckout(),
+    entrega:entrega==="retirada"?"Retirada no local":zona.nome,
+    endereco:entrega==="retirada"?"":endereco,
+    pagamento:$("ckPagamento").value,observacao:$("ckObs").value.trim(),status:"novo"};
+  try{
+    if(usaBanco)await gravar("orders",pedido);
+    DB.orders.unshift(pedido);
+    for(const {p,qtd} of itensCarrinho()){p.estoque=Math.max(0,p.estoque-qtd);
+      if(usaBanco&&tokenAdm)await gravar("products",p);}
+    if(!usaBanco)salvarLocal();
+  }catch(e){$("ckMsg").innerHTML=`<div class="erro">Não consegui enviar o pedido. Tente de novo.</div>`;return;}
+  carrinho={};cupomAplicado=null;atualizarBarra();renderVitrine();
+  const s=DB.settings;
+  const textoWhats=encodeURIComponent(`Olá, ${s.nome}! Fiz um pedido pelo site.\nNome: ${nome}\nTotal: ${moeda(pedido.total)}\nPagamento: ${pedido.pagamento}`);
+  abrirModal(`<div class="centro"><div style="font-size:56px">✅</div><h2>Pedido recebido!</h2>
+    <p>Obrigado, ${esc(nome)}. Seu pedido de <b>${moeda(pedido.total)}</b> foi registrado.</p>
+    ${pedido.pagamento==="Pix"&&s.chavePix?`<div class="aviso">Pague no Pix usando a chave:<br><b>${esc(s.chavePix)}</b></div>`:""}
+    ${pedido.pagamento==="Pix"&&!s.chavePix?`<div class="aviso">A loja vai te passar a chave Pix pelo WhatsApp.</div>`:""}
+    ${s.whatsapp?`<a href="https://wa.me/${esc(s.whatsapp.replace(/\D/g,""))}?text=${textoWhats}" target="_blank" rel="noopener">
+      <button class="btn" style="margin-top:12px">💬 Avisar a loja no WhatsApp</button></a>`:""}
+    <button class="btn sec" style="margin-top:10px" onclick="fecharModal()">Voltar à vitrine</button></div>`);}
+
+/* ---------- Painel de ADM ---------- */
+let admLogado=false;
+async function hashSenha(t){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t));
+  return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");}
+function renderAdm(){
+  $("admLogin").classList.toggle("oculto",admLogado);
+  $("admArea").classList.toggle("oculto",!admLogado);
+  if(!admLogado){
+    const temSenha=!!localStorage.getItem("loja_senha_adm");
+    $("admLogin").innerHTML=`<div class="cartao" style="max-width:460px;margin:20px auto">
+      <h3>🔐 Painel de ADM</h3>
+      ${usaBanco?`<p class="mutado">Entre com o e-mail e a senha do dono da loja.</p>
+        <label>E-mail</label><input id="admEmail" type="email" autocomplete="username">
+        <label>Senha</label><input id="admSenha" type="password" autocomplete="current-password">`
+      :temSenha?`<p class="mutado">Digite a senha do dono da loja.</p>
+        <label>Senha</label><input id="admSenha" type="password" autocomplete="current-password">`
+      :`<div class="aviso">Primeiro acesso: crie a senha do dono da loja. Guarde bem, é ela que abre o Painel.</div>
+        <label>Criar senha</label><input id="admSenha" type="password" autocomplete="new-password">
+        <label>Repetir a senha</label><input id="admSenha2" type="password" autocomplete="new-password">`}
+      <div id="admMsg"></div>
+      <button class="btn" style="margin-top:14px" onclick="entrarAdm()">${usaBanco||temSenha?"Entrar no Painel":"Criar senha e entrar"}</button>
+      <p class="mutado" style="margin-top:12px">${usaBanco?"Banco de dados conectado: edições valem em qualquer aparelho."
+        :"Modo neste aparelho: para editar de qualquer aparelho e receber pedidos de clientes, conecte o banco de dados em Minha loja → Banco de dados."}</p>
+      </div>`;return;}
+  const pedidosHoje=DB.orders.filter(o=>o.data.slice(0,10)===hoje()&&o.status!=="cancelado");
+  $("resumoAdm").innerHTML=`
+    <div><span class="mutado">Pedidos hoje</span><b>${pedidosHoje.length}</b></div>
+    <div><span class="mutado">Vendas hoje</span><b>${moeda(pedidosHoje.reduce((s,o)=>s+o.total,0))}</b></div>
+    <div><span class="mutado">Pedidos novos</span><b>${DB.orders.filter(o=>o.status==="novo").length}</b></div>
+    <div><span class="mutado">Produtos</span><b>${DB.products.length}</b></div>`;
+  const secoes=[["produtos","🛍️ Produtos"],["loja","🏪 Minha loja"],["entrega","🛵 Entrega"],
+    ["cupons","🎟️ Cupons"],["pedidos","🧾 Pedidos"]];
+  $("menuAdm").innerHTML=secoes.map(([k,n])=>
+    `<button class="${secaoAtual===k?"ativa":""}" onclick="secaoAdm('${k}')">${n}</button>`).join("");
+  ({produtos:admProdutos,loja:admLoja,entrega:admEntrega,cupons:admCupons,pedidos:admPedidos})[secaoAtual]();}
+function secaoAdm(k){secaoAtual=k;renderAdm();}
+async function entrarAdm(){
+  const senha=$("admSenha").value;
+  try{
+    if(usaBanco){
+      const r=await apiBanco("/auth/v1/token?grant_type=password",{method:"POST",
+        body:JSON.stringify({email:$("admEmail").value.trim(),password:senha})});
+      tokenAdm=r.access_token;sessionStorage.setItem("loja_token",tokenAdm);
+      admLogado=true;await carregar();
+      if(!DB.products.length){DB=semente();await semearBanco();await carregar();}
+    }else{
+      const salva=localStorage.getItem("loja_senha_adm");
+      if(!salva){
+        if(senha.length<4||senha!==$("admSenha2").value)throw new Error("senhas");
+        localStorage.setItem("loja_senha_adm",await hashSenha(senha));
+      }else if(await hashSenha(senha)!==salva)throw new Error("senha");
+      admLogado=true;renderAdm();}
+  }catch(e){$("admMsg").innerHTML=`<div class="erro">${e.message==="senhas"
+    ?"As senhas não conferem ou são curtas demais (mínimo 4 caracteres)."
+    :"E-mail ou senha incorretos."}</div>`;}}
+function sairAdm(){admLogado=false;tokenAdm="";sessionStorage.removeItem("loja_token");renderAdm();}
+function msgAdm(texto,erro){const el=$("msgAdm");if(el)el.innerHTML=
+  `<div class="${erro?"erro":"ok"}">${esc(texto)}</div>`;}
+async function salvarComAviso(fn){try{await fn();renderVitrine();renderAdm();}
+  catch(e){msgAdm("Não consegui salvar. Confira a conexão e tente de novo.",true);}}
+function admProdutos(){
+  $("conteudoAdm").innerHTML=`<div id="msgAdm"></div>
+   <button class="btn" onclick="editarProduto()">+ Novo produto</button>
+   <div class="cartao" style="margin-top:14px"><h3>Categorias</h3>
+     <p class="mutado">${DB.categories.map(c=>esc(c.nome)).join(" • ")||"Nenhuma"}</p>
+     <div style="display:flex;gap:8px;margin-top:10px"><input id="novaCategoria" placeholder="Nova categoria">
+     <button class="btn sec" style="width:auto" onclick="adicionarCategoria()">Adicionar</button></div>
+     ${DB.categories.map(c=>`<div class="linha"><span>${esc(c.nome)}</span>
+       <button class="btn perigo pequeno" style="width:auto" onclick="apagarCategoria('${c.id}')">Apagar</button></div>`).join("")}
+   </div>
+   ${DB.products.map(p=>`<div class="cartao"><div style="display:flex;gap:12px">
+     <div class="foto-preview" style="width:72px;height:72px;font-size:36px;margin:0">${fotoProduto(p)}</div>
+     <div><h3>${esc(p.nome)} ${p.ativo?"":'<span class="status">inativo</span>'}</h3>
+     <span class="mutado">${esc(p.categoria)} • estoque ${p.estoque}</span><br>
+     ${p.precoAntigo>p.preco?`<span class="preco-antigo">${moeda(p.precoAntigo)}</span> `:""}
+     <span class="preco">${moeda(p.preco)}</span></div></div>
+     <div class="acoes"><button class="btn pequeno" onclick="editarProduto('${p.id}')">✏️ Editar</button>
+     <button class="btn perigo pequeno" onclick="apagarProduto('${p.id}')">Apagar</button></div></div>`).join("")}`;}
+async function adicionarCategoria(){const nome=$("novaCategoria").value.trim();if(!nome)return;
+  const c={id:uid(),nome};DB.categories.push(c);await salvarComAviso(()=>gravar("categories",c));}
+async function apagarCategoria(id){DB.categories=DB.categories.filter(c=>c.id!==id);
+  await salvarComAviso(()=>apagar("categories",id));}
+async function apagarProduto(id){if(!confirm("Apagar este produto?"))return;
+  DB.products=DB.products.filter(p=>p.id!==id);await salvarComAviso(()=>apagar("products",id));}
+let fotoEditando="";
+function editarProduto(id){
+  const p=DB.products.find(x=>x.id===id)||{id:"",nome:"",descricao:"",categoria:DB.categories[0]?.nome||"",
+    preco:"",precoAntigo:"",estoque:10,foto:"",emoji:"🛍️",ativo:true};
+  fotoEditando=p.foto||"";
+  abrirModal(`<button class="fechar" onclick="fecharModal()">✕</button>
+   <h2>${id?"Editar produto":"Novo produto"}</h2>
+   <label>Foto do produto</label>
+   <div class="foto-preview" id="prevFoto">${fotoEditando?`<img src="${esc(fotoEditando)}" style="width:100%;height:100%;object-fit:cover;border-radius:14px">`:esc(p.emoji||"🛍️")}</div>
+   <input type="file" accept="image/*" onchange="lerFoto(this,'prevFoto',v=>fotoEditando=v)">
+   ${fotoEditando?`<button class="btn sec pequeno" style="margin-top:8px" onclick="fotoEditando='';editarProduto('${id||""}')">Remover foto</button>`:""}
+   <label>Nome do produto</label><input id="prNome" value="${esc(p.nome)}">
+   <label>Descrição</label><textarea id="prDesc" rows="2">${esc(p.descricao)}</textarea>
+   <label>Categoria</label><select id="prCat">${DB.categories.map(c=>
+     `<option ${c.nome===p.categoria?"selected":""}>${esc(c.nome)}</option>`).join("")}</select>
+   <label>Preço (R$)</label><input id="prPreco" inputmode="decimal" value="${p.preco}">
+   <label>Preço antigo de promoção (R$, deixe 0 se não tiver)</label>
+   <input id="prAntigo" inputmode="decimal" value="${p.precoAntigo||0}">
+   <label>Estoque</label><input id="prEstoque" inputmode="numeric" value="${p.estoque}">
+   <label>Emoji (se não tiver foto)</label><input id="prEmoji" value="${esc(p.emoji||"🛍️")}" maxlength="4">
+   <label><input type="checkbox" id="prAtivo" style="width:auto" ${p.ativo?"checked":""}> Produto ativo na vitrine</label>
+   <div id="prMsg"></div>
+   <button class="btn" style="margin-top:14px" onclick="salvarProduto('${id||""}')">Salvar produto</button>`);}
+function lerFoto(input,prevId,aoLer){
+  const arq=input.files[0];if(!arq)return;
+  const img=new Image();img.onload=()=>{
+    const escala=Math.min(1,800/Math.max(img.width,img.height));
+    const cv=document.createElement("canvas");
+    cv.width=img.width*escala;cv.height=img.height*escala;
+    cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height);
+    const url=cv.toDataURL("image/jpeg",.82);aoLer(url);
+    $(prevId).innerHTML=`<img src="${url}" style="width:100%;height:100%;object-fit:cover;border-radius:14px">`;};
+  img.src=URL.createObjectURL(arq);}
+async function enviarFotoBanco(dataUrl){
+  if(!usaBanco||!dataUrl.startsWith("data:"))return dataUrl;
+  const blob=await(await fetch(dataUrl)).blob();
+  const nome="foto-"+uid()+".jpg";
+  const r=await fetch(CFG.supabaseUrl.replace(/\/$/,"")+"/storage/v1/object/loja-fotos/"+nome,
+    {method:"POST",headers:{"apikey":CFG.supabaseAnonKey,
+      "Authorization":"Bearer "+tokenAdm,"Content-Type":"image/jpeg"},body:blob});
+  if(!r.ok)throw new Error("foto");
+  return CFG.supabaseUrl.replace(/\/$/,"")+"/storage/v1/object/public/loja-fotos/"+nome;}
+async function salvarProduto(id){
+  const preco=parseFloat($("prPreco").value.replace(",","."));
+  if(!$("prNome").value.trim()||!(preco>0)){
+    $("prMsg").innerHTML=`<div class="erro">Preencha o nome e um preço válido.</div>`;return;}
+  const p={id:id||uid(),nome:$("prNome").value.trim(),descricao:$("prDesc").value.trim(),
+    categoria:$("prCat").value,preco,
+    precoAntigo:parseFloat($("prAntigo").value.replace(",","."))||0,
+    estoque:parseInt($("prEstoque").value)||0,
+    foto:await enviarFotoBanco(fotoEditando),emoji:$("prEmoji").value||"🛍️",
+    ativo:$("prAtivo").checked};
+  const i=DB.products.findIndex(x=>x.id===p.id);
+  if(i>=0)DB.products[i]=p;else DB.products.push(p);
+  fecharModal();secaoAtual="produtos";await salvarComAviso(()=>gravar("products",p));}
+let logoEditando=null;
+function admLoja(){
+  const s=DB.settings;if(logoEditando===null)logoEditando=s.logo||"";
+  $("conteudoAdm").innerHTML=`<div id="msgAdm"></div><div class="cartao"><h3>🏪 Minha loja</h3>
+   <label>Nome da loja</label><input id="ljNome" value="${esc(s.nome)}">
+   <label>Logo da loja</label>
+   <div class="foto-preview" id="prevLogo">${logoEditando?`<img src="${esc(logoEditando)}" style="width:100%;height:100%;object-fit:cover;border-radius:14px">`:"🛍️"}</div>
+   <input type="file" accept="image/*" onchange="lerFoto(this,'prevLogo',v=>logoEditando=v)">
+   <label>Cor principal</label><input id="ljCor" type="color" value="${esc(s.cor||"#0a7d4f")}" style="height:52px">
+   <label>Título do banner de promoção</label><input id="ljBannerT" value="${esc(s.bannerTitulo)}">
+   <label>Texto do banner</label><textarea id="ljBannerX" rows="2">${esc(s.bannerTexto)}</textarea>
+   <label>WhatsApp da loja (DDD + número)</label><input id="ljWhats" inputmode="tel" value="${esc(s.whatsapp)}" placeholder="Ex.: 82999998888">
+   <label>Horário de funcionamento</label><input id="ljHorario" value="${esc(s.horario)}">
+   <label>Chave Pix para receber</label><input id="ljPix" value="${esc(s.chavePix)}" placeholder="Cole a chave Pix da loja">
+   <label><input type="checkbox" id="ljAceitaPix" style="width:auto" ${s.aceitaPix?"checked":""}> Aceitar Pix</label>
+   <label><input type="checkbox" id="ljAceitaEntrega" style="width:auto" ${s.aceitaEntrega?"checked":""}> Aceitar pagar na entrega</label>
+   <label>Pedido mínimo (R$, 0 = sem mínimo)</label><input id="ljMinimo" inputmode="decimal" value="${s.pedidoMinimo||0}">
+   <label><input type="checkbox" id="ljRetirada" style="width:auto" ${s.retirada?"checked":""}> Permitir retirada no local</label>
+   <button class="btn" style="margin-top:16px" onclick="salvarLoja()">Salvar loja</button></div>
+   <div class="cartao"><h3>🗄️ Banco de dados</h3>
+   ${usaBanco?`<p class="mutado">Conectado. Produtos, pedidos e configurações valem em qualquer aparelho.</p>`
+   :`<p class="mutado">Sem banco conectado, a loja funciona neste aparelho. Para vender de verdade, com pedidos chegando de clientes e edição de qualquer aparelho, conecte o Supabase seguindo o passo a passo do arquivo README do repositório e cole aqui os dados do projeto.</p>
+     <label>Endereço do projeto (URL)</label><input id="bdUrl" placeholder="https://seuprojeto.supabase.co">
+     <label>Chave pública (anon / publishable)</label><input id="bdChave" placeholder="Cole a chave pública">
+     <button class="btn" style="margin-top:14px" onclick="conectarBanco()">Conectar banco de dados</button>`}
+   </div>`;}
+async function salvarLoja(){
+  DB.settings={...DB.settings,nome:$("ljNome").value.trim()||"Loja Amostra",
+    logo:await enviarFotoBanco(logoEditando||""),cor:$("ljCor").value,
+    bannerTitulo:$("ljBannerT").value,bannerTexto:$("ljBannerX").value,
+    whatsapp:$("ljWhats").value.replace(/\D/g,""),horario:$("ljHorario").value,
+    chavePix:$("ljPix").value.trim(),aceitaPix:$("ljAceitaPix").checked,
+    aceitaEntrega:$("ljAceitaEntrega").checked,
+    pedidoMinimo:parseFloat($("ljMinimo").value.replace(",","."))||0,
+    retirada:$("ljRetirada").checked};
+  logoEditando=null;await salvarComAviso(gravarConfig);msgAdm("Loja salva. A vitrine já está atualizada.");}
+function conectarBanco(){
+  const url=$("bdUrl").value.trim(),chave=$("bdChave").value.trim();
+  if(!url.startsWith("https://")||chave.length<20){msgAdm("Confira o endereço e a chave pública.",true);return;}
+  localStorage.setItem("loja_config_banco",JSON.stringify({supabaseUrl:url,supabaseAnonKey:chave}));
+  alert("Banco conectado. A loja vai recarregar; entre no Painel com o e-mail e a senha do dono criados no Supabase.");
+  location.reload();}
+function admEntrega(){
+  $("conteudoAdm").innerHTML=`<div id="msgAdm"></div>
+   <button class="btn" onclick="editarZona()">+ Novo bairro / zona de entrega</button>
+   <div style="margin-top:14px">${DB.zones.map(z=>`<div class="cartao">
+     <h3>${esc(z.nome)}</h3><span class="preco">${moeda(z.taxa)}</span>
+     <div class="acoes"><button class="btn pequeno" onclick="editarZona('${z.id}')">✏️ Editar</button>
+     <button class="btn perigo pequeno" onclick="apagarZona('${z.id}')">Apagar</button></div></div>`).join("")}</div>`;}
+function editarZona(id){const z=DB.zones.find(x=>x.id===id)||{nome:"",taxa:""};
+  abrirModal(`<button class="fechar" onclick="fecharModal()">✕</button><h2>${id?"Editar":"Nova"} zona de entrega</h2>
+   <label>Bairro ou cidade</label><input id="znNome" value="${esc(z.nome)}">
+   <label>Taxa de entrega (R$)</label><input id="znTaxa" inputmode="decimal" value="${z.taxa}">
+   <button class="btn" style="margin-top:14px" onclick="salvarZona('${id||""}')">Salvar</button>`);}
+async function salvarZona(id){const z={id:id||uid(),nome:$("znNome").value.trim(),
+  taxa:parseFloat($("znTaxa").value.replace(",","."))||0};if(!z.nome)return;
+  const i=DB.zones.findIndex(x=>x.id===z.id);if(i>=0)DB.zones[i]=z;else DB.zones.push(z);
+  fecharModal();await salvarComAviso(()=>gravar("zones",z));}
+async function apagarZona(id){if(!confirm("Apagar esta zona de entrega?"))return;
+  DB.zones=DB.zones.filter(z=>z.id!==id);await salvarComAviso(()=>apagar("zones",id));}
+function admCupons(){
+  $("conteudoAdm").innerHTML=`<div id="msgAdm"></div>
+   <button class="btn" onclick="editarCupom()">+ Novo cupom</button>
+   <div style="margin-top:14px">${DB.coupons.map(c=>`<div class="cartao">
+     <h3>${esc(c.codigo)} ${c.ativo?"":'<span class="status">inativo</span>'}</h3>
+     <span class="mutado">${c.tipo==="percentual"?c.valor+"% de desconto":moeda(c.valor)+" de desconto"}</span>
+     <div class="acoes"><button class="btn pequeno" onclick="editarCupom('${c.id}')">✏️ Editar</button>
+     <button class="btn perigo pequeno" onclick="apagarCupom('${c.id}')">Apagar</button></div></div>`).join("")}</div>`;}
+function editarCupom(id){const c=DB.coupons.find(x=>x.id===id)||{codigo:"",tipo:"percentual",valor:"",ativo:true};
+  abrirModal(`<button class="fechar" onclick="fecharModal()">✕</button><h2>${id?"Editar":"Novo"} cupom</h2>
+   <label>Código do cupom</label><input id="cpCodigo" value="${esc(c.codigo)}" style="text-transform:uppercase">
+   <label>Tipo</label><select id="cpTipo">
+     <option value="percentual" ${c.tipo==="percentual"?"selected":""}>Porcentagem (%)</option>
+     <option value="fixo" ${c.tipo==="fixo"?"selected":""}>Valor fixo (R$)</option></select>
+   <label>Valor do desconto</label><input id="cpValor" inputmode="decimal" value="${c.valor}">
+   <label><input type="checkbox" id="cpAtivo" style="width:auto" ${c.ativo?"checked":""}> Cupom ativo</label>
+   <button class="btn" style="margin-top:14px" onclick="salvarCupom('${id||""}')">Salvar</button>`);}
+async function salvarCupom(id){const c={id:id||uid(),codigo:$("cpCodigo").value.trim().toUpperCase(),
+  tipo:$("cpTipo").value,valor:parseFloat($("cpValor").value.replace(",","."))||0,ativo:$("cpAtivo").checked};
+  if(!c.codigo||!(c.valor>0))return;
+  const i=DB.coupons.findIndex(x=>x.id===c.id);if(i>=0)DB.coupons[i]=c;else DB.coupons.push(c);
+  fecharModal();await salvarComAviso(()=>gravar("coupons",c));}
+async function apagarCupom(id){if(!confirm("Apagar este cupom?"))return;
+  DB.coupons=DB.coupons.filter(c=>c.id!==id);await salvarComAviso(()=>apagar("coupons",id));}
+const STATUS={novo:"🆕 Novo",preparando:"👨‍🍳 Preparando",saiu:"🛵 Saiu para entrega",
+  entregue:"✅ Entregue",cancelado:"❌ Cancelado"};
+function admPedidos(){
+  $("conteudoAdm").innerHTML=`<div id="msgAdm"></div>`+(DB.orders.length?DB.orders.map(o=>`
+   <div class="cartao"><h3>${esc(o.cliente)} <span class="status">${STATUS[o.status]||esc(o.status)}</span></h3>
+    <p class="mutado">${new Date(o.data).toLocaleString("pt-BR")} • ${esc(o.telefone)}</p>
+    ${o.itens.map(i=>`<div class="linha"><span>${i.qtd}× ${esc(i.nome)}</span><b>${moeda(i.preco*i.qtd)}</b></div>`).join("")}
+    <div class="linha"><span>Entrega: ${esc(o.entrega)}</span><b>${moeda(o.taxa)}</b></div>
+    ${o.desconto?`<div class="linha"><span>Desconto</span><b>− ${moeda(o.desconto)}</b></div>`:""}
+    <div class="linha total"><span>Total (${esc(o.pagamento)})</span><span>${moeda(o.total)}</span></div>
+    ${o.endereco?`<p style="margin-top:8px">📍 ${esc(o.endereco)}</p>`:""}
+    ${o.observacao?`<p>📝 ${esc(o.observacao)}</p>`:""}
+    <label>Status do pedido</label>
+    <select onchange="mudarStatusPedido('${o.id}',this.value)">
+      ${Object.entries(STATUS).map(([k,v])=>`<option value="${k}" ${o.status===k?"selected":""}>${v}</option>`).join("")}
+    </select>
+    <a href="https://wa.me/${esc(o.telefone.replace(/\D/g,""))}" target="_blank" rel="noopener">
+      <button class="btn sec pequeno" style="margin-top:10px">💬 Falar com o cliente</button></a>
+   </div>`).join(""):`<div class="cartao">Nenhum pedido ainda.</div>`);}
+async function mudarStatusPedido(id,status){
+  const o=DB.orders.find(x=>x.id===id);if(!o)return;o.status=status;
+  await salvarComAviso(()=>gravar("orders",o));}
+carregar().catch(()=>{aplicarTema();renderVitrine();});
+</script>
+</body>
+</html>
