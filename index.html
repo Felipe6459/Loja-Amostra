@@ -46,6 +46,8 @@ main{max-width:980px;margin:0 auto;padding:14px}
 .btn:disabled{background:#9db3a4}
 .btn.sec{background:#fff;color:var(--texto);border:1.5px solid var(--borda)}
 .btn.perigo{background:var(--perigo)}
+.btn.destaque{background:var(--amarelo);color:#231a00;font-size:1.08rem;padding:18px}
+.menu-adm button.destaque-menu{grid-column:1/-1;background:var(--amarelo);color:#231a00;border-color:var(--amarelo);font-size:1.08rem;padding:20px 10px}
 .btn.pequeno{padding:10px 12px;font-size:.92rem}
 .rodape-fixo{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--borda);padding:10px 14px;z-index:30}
 .rodape-fixo .interno{max-width:980px;margin:0 auto}
@@ -102,6 +104,7 @@ main{max-width:980px;margin:0 auto;padding:14px}
   <section id="telaPainel" class="oculto">
     <div id="admLogin"></div>
     <div id="admArea" class="oculto">
+      <button class="btn destaque oculto" id="btnLojasSistema" style="margin-bottom:12px" onclick="secaoAdm('sistema')">👑 Lojas do sistema — criar acesso de nova loja</button>
       <div class="painel-topo">
         <button class="btn" onclick="editarProduto()">+ Novo produto</button>
         <button class="btn sec" onclick="secaoAdm('loja')">🏪 Minha loja</button>
@@ -130,7 +133,11 @@ const hoje=()=>new Date().toISOString().slice(0,10);
 const slugify=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,40);
 const params=new URLSearchParams(location.search);
 let slugAtual=slugify(params.get("loja")||"amostra")||"amostra";
-const MODO_PAINEL=location.hash==="#painel"||/painel\.html$/.test(location.pathname);
+const SECAO_PEDIDA=(()=>{const q=(params.get("secao")||"").toLowerCase();
+  if(q==="lojas"||q==="sistema")return"sistema";
+  if(["produtos","loja","entrega","cupons","pedidos"].includes(q))return q;
+  if(location.hash==="#lojas"||location.hash==="#sistema")return"sistema";return"";})();
+const MODO_PAINEL=["#painel","#lojas","#sistema"].includes(location.hash)||/painel\.html$/.test(location.pathname);
 const CFG=window.LOJA_CONFIG||{};
 const usaFirebase=!!(CFG.firebaseConfig&&CFG.firebaseConfig.apiKey&&CFG.firebaseConfig.projectId);
 let fb=null, auth=null, fs=null;
@@ -242,6 +249,9 @@ async function baixarEstoque(itens){
 
 /* ================= Login e papéis ================= */
 function ehSuper(){return usuario&&usuario.papel==="super";}
+function definirSecaoInicial(){
+  if(ehSuper())secaoAtual=SECAO_PEDIDA||"sistema";
+  else secaoAtual=(SECAO_PEDIDA&&SECAO_PEDIDA!=="sistema")?SECAO_PEDIDA:"produtos";}
 function podeEditar(){return usuario&&(ehSuper()||usuario.lojaSlug===slugAtual);}
 async function entrar(email,senha){
   email=email.trim().toLowerCase();
@@ -261,6 +271,7 @@ async function entrar(email,senha){
   if(usuario.papel==="lojista")slugAtual=usuario.lojaSlug;
   await carregarLoja(slugAtual,true);
   if(ehSuper())await listarLojas();
+  definirSecaoInicial();
   renderAdm();renderVitrine();}
 async function criarSuperLocal(email,senha){
   const s=sistemaLocal();
@@ -289,7 +300,8 @@ async function restaurarSessao(){
     if(usuario.papel==="lojista")slugAtual=usuario.lojaSlug;
     await carregarLoja(slugAtual,true);
     if(ehSuper())await listarLojas();
-  }}
+  }
+  if(usuario)definirSecaoInicial();}
 async function sairAdm(){
   usuario=null;lojasSistema=[];
   if(usaFirebase&&auth)await auth.signOut();
@@ -529,6 +541,7 @@ function renderAdm(){
   const logado=!!usuario;
   $("admLogin").classList.toggle("oculto",logado);
   $("admArea").classList.toggle("oculto",!logado);
+  $("btnLojasSistema").classList.toggle("oculto",!ehSuper());
   if(!logado){
     const semUsuarios=!usaFirebase&&!Object.keys(sistemaLocal().usuarios).length;
     $("admLogin").innerHTML=`<div class="cartao" style="max-width:460px;margin:20px auto">
@@ -571,13 +584,15 @@ function renderAdm(){
     <div><span class="mutado">Pedidos novos</span><b>${DB.orders.filter(o=>o.status==="novo").length}</b></div>`;
   const secoes=[["produtos","🛍️ Produtos"],["loja","🏪 Minha loja"],["entrega","🛵 Entrega"],
     ["cupons","🎟️ Cupons"],["pedidos","🧾 Pedidos"]];
-  if(ehSuper())secoes.push(["sistema","👑 Lojas do sistema"]);
-  if(!secoes.some(([k])=>k===secaoAtual))secaoAtual="produtos";
+  if(ehSuper())secoes.unshift(["sistema","👑 Lojas do sistema — criar acesso de nova loja"]);
+  if(!secoes.some(([k])=>k===secaoAtual))secaoAtual=ehSuper()?"sistema":"produtos";
   $("menuAdm").innerHTML=secoes.map(([k,n])=>
-    `<button class="${secaoAtual===k?"ativa":""}" onclick="secaoAdm('${k}')">${n}</button>`).join("");
+    `<button class="${secaoAtual===k?"ativa":""}${k==="sistema"?" destaque-menu":""}" onclick="secaoAdm('${k}')">${n}</button>`).join("");
   ({produtos:admProdutos,loja:admLoja,entrega:admEntrega,cupons:admCupons,
     pedidos:admPedidos,sistema:admSistema})[secaoAtual]();}
-function secaoAdm(k){secaoAtual=k;renderAdm();}
+function secaoAdm(k){secaoAtual=k;
+  try{history.replaceState(null,"",k==="sistema"?"#lojas":"#painel");}catch(e){}
+  renderAdm();window.scrollTo(0,0);}
 async function primeiroAcesso(){
   const email=$("admEmail").value.trim(),senha=$("admSenha").value;
   if(!email.includes("@")||senha.length<6||senha!==$("admSenha2").value){
@@ -609,7 +624,7 @@ function admSistema(){
     entregue o link da loja e o login do Painel, e pause a loja de quem não pagar.</p>
     <p style="margin-top:10px"><b>Link do Painel (o mesmo para todos os lojistas):</b><br>
     <span style="word-break:break-all">${esc(linkPainel())}</span></p></div>
-   <button class="btn" onclick="novaLoja()">+ Nova loja de lojista</button>
+   <button class="btn destaque" onclick="novaLoja()">+ Criar acesso de nova loja</button>
    ${!lojasSistema.some(l=>l.slug==="amostra")?`<button class="btn sec" style="margin-top:10px"
      onclick="acaoCriarAmostra()">Criar loja de amostra</button>`:""}
    <div style="margin-top:14px">${lojasSistema.map(l=>`<div class="cartao">

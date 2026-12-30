@@ -14,6 +14,17 @@
 <!-- Endereço do Painel: o mesmo link para o dono do sistema e para cada
      lojista. Cada login só enxerga a própria loja. A vitrine pública é o
      index.html, sem botão de Painel. -->
-<iframe src="index.html#painel" title="Painel de ADM da loja"></iframe>
+<iframe id="quadroPainel" title="Painel de ADM da loja"></iframe>
+<script>
+  // painel.html#lojas (ou ?secao=lojas) abre direto em "Lojas do sistema",
+  // onde o dono do sistema cria o acesso de cada nova loja.
+  var q=new URLSearchParams(location.search);
+  var secao=(q.get("secao")||"").toLowerCase();
+  var destino="index.html#painel";
+  if(location.hash==="#lojas"||location.hash==="#sistema"||secao==="lojas"||secao==="sistema")
+    destino="index.html?secao=lojas#painel";
+  else if(secao)destino="index.html?secao="+encodeURIComponent(secao)+"#painel";
+  document.getElementById("quadroPainel").src=destino;
+</script>
 </body>
 </html>
