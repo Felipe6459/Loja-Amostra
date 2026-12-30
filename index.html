@@ -7,7 +7,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="versao-loja" content="20261230.14">
+<meta name="versao-loja" content="20261230.15">
 <meta name="description" content="Loja virtual com entrega em Palmeira dos Índios e região. Peça pelo celular e pague no Pix.">
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
@@ -316,7 +316,7 @@ body.modal-aberto{overflow:hidden}
 <div class="modal-fundo" id="modalFundo" onclick="if(event.target===this)fecharModal()">
   <div class="modal" id="modal"></div>
 </div>
-<script src="config.js?v=20261230.14"></script>
+<script src="config.js?v=20261230.15"></script>
 <script>
 "use strict";
 const $=id=>document.getElementById(id);
@@ -336,6 +336,7 @@ const CFG=window.LOJA_CONFIG||{};
 const usaFirebase=!!(CFG.firebaseConfig&&CFG.firebaseConfig.apiKey&&CFG.firebaseConfig.projectId);
 let fb=null, auth=null, fs=null;
 let usuario=null; /* {uid,email,papel:'super'|'lojista',lojaSlug} */
+let sessaoVerificada=!MODO_PAINEL; /* Painel só mostra login ou área logada depois de confirmar a sessão: sem piscar entre as duas telas */
 let lojaMeta=null; /* {slug,ativa,donoUid,donoEmail} */
 let DB=null, carrinho={}, categoriaAtual="Todas", secaoAtual="produtos", cupomAplicado=null;
 let lojasSistema=[];
@@ -522,7 +523,7 @@ async function entrar(email,senha){
   if(usuario.papel==="lojista")slugAtual=usuario.lojaSlug;
   try{await carregarLoja(slugAtual,true);}catch(e){DB=null;lojaMeta=null;console.warn(e);}
   if(ehSuper()){try{await listarLojas();}catch(e){lojasSistema=[];console.warn(e);}}
-  definirSecaoInicial();
+  definirSecaoInicial();sessaoVerificada=true;
   renderAdm();renderVitrine();}
 async function criarSuperLocal(email,senha){
   const s=sistemaLocal();
@@ -552,9 +553,10 @@ async function restaurarSessao(){
     try{await carregarLoja(slugAtual,true);}catch(e){DB=null;lojaMeta=null;console.warn(e);}
     if(ehSuper()){try{await listarLojas();}catch(e){lojasSistema=[];console.warn(e);}}
   }
-  if(usuario)definirSecaoInicial();}
+  if(usuario)definirSecaoInicial();
+  sessaoVerificada=true;}
 async function sairAdm(){
-  usuario=null;lojasSistema=[];secaoAtual="produtos";
+  sessaoVerificada=true;usuario=null;lojasSistema=[];secaoAtual="produtos";
   try{if(usaFirebase&&auth)await auth.signOut();}catch(e){console.warn(e);}
   sessionStorage.removeItem("sistema_usuario");
   try{await carregarLoja(slugify(params.get("loja")||"amostra")||"amostra",false);}
@@ -1186,11 +1188,21 @@ async function confirmarPedido(){
 
 /* ================= Painel ================= */
 function renderAdm(){
+  if(MODO_PAINEL&&!sessaoVerificada){
+    $("admLogin").classList.remove("oculto");
+    $("admArea").classList.add("oculto");
+    $("btnLojasSistema").classList.add("oculto");
+    if(!$("admAbrindo"))$("admLogin").innerHTML=
+      '<div class="cartao login-cartao" id="admAbrindo"><div class="login-icone">🛍️</div>'+
+      '<h3 class="centro" style="font-size:1.3rem">Abrindo o Painel…</h3>'+
+      '<p class="mutado centro">Só um instante, confirmando o seu login.</p></div>';
+    return;}
   const logado=!!usuario;
   $("admLogin").classList.toggle("oculto",logado);
   $("admArea").classList.toggle("oculto",!logado);
   $("btnLojasSistema").classList.toggle("oculto",!ehSuper());
   if(!logado){
+    if($("admEmail")&&$("admSenha"))return;
     const semUsuarios=!usaFirebase&&!Object.keys(sistemaLocal().usuarios).length;
     $("admLogin").innerHTML=`<div class="cartao login-cartao">
       <div class="login-icone">🔐</div>
@@ -1712,6 +1724,7 @@ window.addEventListener("unhandledrejection",ev=>{
   if(MODO_PAINEL){
     carregandoVitrine=false;mostrar("painel");renderAdm();
     try{await restaurarSessao();}catch(e){console.warn(e);}
+    sessaoVerificada=true;
     renderVitrine();renderAdm();return;}
   const tinhaCache=usaFirebase&&usarCacheVitrine(slugAtual);
   if(tinhaCache){carregandoVitrine=false;renderVitrine();}
