@@ -7,7 +7,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="versao-loja" content="20261231.1">
+<meta name="versao-loja" content="20261231.2">
 <meta name="description" content="Loja virtual com entrega em Palmeira dos Índios e região. Peça pelo celular e pague no Pix.">
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
@@ -280,7 +280,7 @@ body.modal-aberto{overflow:hidden}
 <main>
   <section id="telaVitrine">
     <div class="teste-banner oculto" id="bannerTeste">🧪 Modo de teste neste aparelho. Cadastro, compra e Pix funcionam aqui para testar.</div>
-    <div class="banner">
+    <div class="banner" id="bannerLoja">
       <div class="selo">ENTREGA<br>LOCAL</div>
       <h2 id="bannerTitulo">Promoção da semana</h2>
       <p id="bannerTexto">Entrega em Palmeira dos Índios e região. Peça pelo celular e pague no Pix.</p>
@@ -316,7 +316,7 @@ body.modal-aberto{overflow:hidden}
 <div class="modal-fundo" id="modalFundo" onclick="if(event.target===this)fecharModal()">
   <div class="modal" id="modal"></div>
 </div>
-<script src="config.js?v=20261231.1"></script>
+<script src="config.js?v=20261231.2"></script>
 <script>
 "use strict";
 const $=id=>document.getElementById(id);
@@ -967,7 +967,15 @@ function aplicarTema(){
   if(!MODO_PAINEL)document.title=s.nome;
   $("nomeLoja").textContent=s.nome;
   $("horarioLoja").textContent=s.horario||"";
-  $("bannerTitulo").textContent=s.bannerTitulo;$("bannerTexto").textContent=s.bannerTexto;
+  const bannerFoto=s.bannerFoto||(slugAtual==="importados"?"importados-assets/banner-felipe-importados.svg?v=20261231.2":"");
+  const bannerEl=$("bannerLoja");
+  if(bannerEl){
+    if(bannerFoto){bannerEl.style.backgroundImage=`linear-gradient(100deg,rgba(5,18,13,.88),rgba(5,18,13,.58) 55%,rgba(5,18,13,.08)),url("${bannerFoto}")`;
+      bannerEl.style.backgroundSize="cover";bannerEl.style.backgroundPosition="center";}
+    else{bannerEl.style.backgroundImage="";bannerEl.style.backgroundSize="";bannerEl.style.backgroundPosition="";}
+  }
+  $("bannerTitulo").textContent=slugAtual==="importados"&&(!s.bannerTitulo||s.bannerTitulo===s.nome)?"Felipe Importados":s.bannerTitulo;
+  $("bannerTexto").textContent=slugAtual==="importados"&&(!s.bannerTexto||s.bannerTexto.startsWith("Produtos selecionados"))?"Acessórios e importados com entrega em Palmeira dos Índios e região. Pague no Pix ou na entrega.":s.bannerTexto;
   $("logoLoja").innerHTML=s.logo?`<img src="${esc(fotoOtimizada(s.logo,160))}" alt="" width="96" height="96" decoding="async">`:"🛍️";
   const at=$("atendimentoLoja");
   if(at)at.innerHTML=`<div class="item"><b>🕐 Atendimento</b><div class="linhas">
@@ -1004,10 +1012,30 @@ function fotoOtimizada(url,largura){
       u.searchParams.set("fit","crop");return u.toString();}
   }catch(e){}
   return url;}
+function fotoPadraoImportados(nome){
+  if(slugAtual!=="importados")return "";
+  const n=String(nome||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+  const regras=[
+    [/kit carregador tipo-c/,"kit-carregador-tipo-c"],[/kit carregador lightning/,"kit-carregador-lightning"],
+    [/kit carregador v8/,"kit-carregador-v8"],[/cabo tipo-c/,"cabo-tipo-c"],
+    [/cabo lightning/,"cabo-lightning"],[/cabo v8/,"cabo-v8"],
+    [/capa antishock/,"capa-antishock"],[/pelicula/,"pelicula-vidro"],
+    [/controle.*tv box/,"controle-tv-box"],[/^tv box/,"tv-box"],
+    [/fone.*bluetooth/,"fone-bluetooth"],[/power bank/,"power-bank"],
+    [/caixa de som/,"caixa-som-bluetooth"],[/smartwatch/,"smartwatch"],
+    [/suporte veicular/,"suporte-veicular"],[/carregador veicular/,"carregador-veicular"],
+    [/adaptador tipo-c.*p2/,"adaptador-tipo-c-p2"],[/cabo hdmi/,"cabo-hdmi"],
+    [/fonte 12v/,"fonte-12v-tv-box"],[/mouse/,"mouse-sem-fio"],
+    [/teclado/,"teclado-sem-fio"],[/pen drive/,"pen-drive-32gb"],
+    [/cartao de memoria/,"cartao-memoria-64gb"],[/ring light/,"ring-light"],
+    [/tripe/,"tripe-celular"],[/carregador por inducao/,"carregador-inducao"]];
+  const achou=regras.find(([re])=>re.test(n));
+  return achou?"importados-assets/"+achou[1]+".svg?v=20261231.2":"";}
 function fotoProduto(p,grande,prioridade){
-  if(!p.foto)return esc(p.emoji||"🛍️");
+  const foto=p.foto||fotoPadraoImportados(p.nome);
+  if(!foto)return esc(p.emoji||"🛍️");
   const largura=grande?900:480;
-  return `<img src="${esc(fotoOtimizada(p.foto,largura))}" alt="${esc(p.nome)}" width="${largura}" height="${grande?900:360}" loading="${prioridade?"eager":"lazy"}" ${prioridade?'fetchpriority="high"':""} decoding="async" onerror="this.outerHTML='<span aria-label=\"Foto indisponível\">${esc(p.emoji||"🛍️")}</span>'">`;}
+  return `<img src="${esc(fotoOtimizada(foto,largura))}" alt="${esc(p.nome)}" width="${largura}" height="${grande?900:360}" loading="${prioridade?"eager":"lazy"}" ${prioridade?'fetchpriority="high"':""} decoding="async" onerror="this.outerHTML='<span aria-label=\"Foto indisponível\">${esc(p.emoji||"🛍️")}</span>'">`;}
 function renderVitrine(){
   aplicarTema();
   if(carregandoVitrine&&!DB)return; /* esqueleto inicial continua na tela */
@@ -1549,9 +1577,10 @@ async function salvarProduto(id){
     const semPermissao=e&&(e.code==="permission-denied"||String(e.message||"").includes("permission"));
     mostrar(`<div class="erro">Não consegui salvar ${p.foto?"o produto com a foto":"o produto"} agora.${detalhe}${semPermissao?" O banco recusou por permissão: saia do Painel, entre de novo com o seu login e tente outra vez.":" Confira a internet e toque em Salvar de novo."} Nada foi apagado e a foto continua escolhida aqui.</div>`);
     liberar();}}
-let logoEditando=null;
+let logoEditando=null;let bannerEditando=null;
 function admLoja(){
   const s=DB.settings;if(logoEditando===null)logoEditando=s.logo||"";
+  if(bannerEditando===null)bannerEditando=s.bannerFoto||(slugAtual==="importados"?"importados-assets/banner-felipe-importados.svg?v=20261231.2":"");
   $("conteudoAdm").innerHTML=`<div id="msgAdm"></div><div class="cartao"><h3>🏪 Minha loja</h3>
    <p class="mutado"><b>Link da sua loja para divulgar:</b><br>
    <span style="word-break:break-all">${esc(linkLoja(slugAtual))}</span></p>
@@ -1561,6 +1590,11 @@ function admLoja(){
    <input type="file" accept="image/*" onchange="lerFoto(this,'prevLogo',v=>logoEditando=v,'logoStatus')">
    <div class="foto-status" id="logoStatus"></div>
    <label>Cor principal</label><input id="ljCor" type="color" value="${esc(s.cor||"#0a7d4f")}" style="height:52px">
+   <label>Foto do banner da loja</label>
+   <div class="foto-preview" id="prevBanner" style="width:100%;height:150px">${bannerEditando?`<img src="${esc(bannerEditando)}" style="width:100%;height:100%;object-fit:cover;border-radius:14px">`:"🖼️"}</div>
+   <input type="file" accept="image/*" onchange="lerFoto(this,'prevBanner',v=>bannerEditando=v,'bannerStatus')">
+   <div class="foto-status" id="bannerStatus"></div>
+   ${bannerEditando?`<button class="btn sec pequeno" style="margin:4px 0 10px" onclick="bannerEditando='';admLoja()">Remover foto do banner</button>`:""}
    <label>Título do banner de promoção</label><input id="ljBannerT" value="${esc(s.bannerTitulo)}">
    <label>Texto do banner</label><textarea id="ljBannerX" rows="2">${esc(s.bannerTexto)}</textarea>
    <label>WhatsApp da loja (DDD + número)</label><input id="ljWhats" inputmode="tel" value="${esc(s.whatsapp)}" placeholder="Ex.: 82999998888">
@@ -1584,7 +1618,7 @@ async function salvarLoja(){
     if(btn){btn.disabled=false;btn.textContent="Salvar loja";}return;}
   const settings={...DB.settings,nome:$("ljNome").value.trim()||DB.settings.nome,
     logo:logoEditando||"",cor:$("ljCor").value,
-    bannerTitulo:$("ljBannerT").value,bannerTexto:$("ljBannerX").value,
+    bannerFoto:bannerEditando||"",bannerTitulo:$("ljBannerT").value,bannerTexto:$("ljBannerX").value,
     whatsapp:$("ljWhats").value.replace(/\D/g,""),instagram:$("ljInstagram").value.trim(),
     mostrarWhats:$("ljMostrarWhats").checked,mostrarInstagram:$("ljMostrarInstagram").checked,
     horario:$("ljHorario").value,
@@ -1599,7 +1633,7 @@ async function salvarLoja(){
       const conf=await comPrazo(refLoja(slugAtual).get(),15000,"confirmar-demorou");
       const logoGravado=conf.exists?((conf.data().settings||{}).logo||""):"";
       if(logoGravado.length!==settings.logo.length)throw new Error("logo-nao-gravou");}
-    logoEditando=null;salvarCacheVitrine(slugAtual);renderVitrine();renderAdm();
+    logoEditando=null;bannerEditando=null;salvarCacheVitrine(slugAtual);renderVitrine();renderAdm();
     msgAdm("Loja salva. A vitrine já está atualizada.");
   }catch(e){console.error(e);
     msgAdm("Não consegui salvar a loja agora"+(e&&e.message==="salvar-demorou"?" porque o banco demorou demais para responder":"")+". Confira a internet e toque em Salvar de novo.",true);

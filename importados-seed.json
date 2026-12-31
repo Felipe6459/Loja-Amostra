@@ -1,0 +1,399 @@
+{
+ "slug": "importados",
+ "settings": {
+  "nome": "Felipe Importados",
+  "logo": "",
+  "cor": "#0a7d4f",
+  "bannerTitulo": "Felipe Importados",
+  "bannerTexto": "Acessórios e importados com entrega em Palmeira dos Índios e região. Pague no Pix ou na entrega.",
+  "whatsapp": "",
+  "instagram": "",
+  "mostrarWhats": true,
+  "mostrarInstagram": true,
+  "horario": "Seg a Sáb, 8h às 18h",
+  "chavePix": "",
+  "aceitaPix": true,
+  "aceitaEntrega": true,
+  "pixGateway": "chave",
+  "whatsappModo": "qr",
+  "avisoPedidoWhats": true,
+  "avisoPagamentoWhats": true,
+  "pedidoMinimo": 0,
+  "retirada": true,
+  "enderecoRetirada": "",
+  "bannerFoto": "https://felipe6459.github.io/Loja-Amostra/importados-assets/banner-felipe-importados.svg"
+ },
+ "categories": [
+  {
+   "id": "c1",
+   "nome": "Carregadores"
+  },
+  {
+   "id": "c2",
+   "nome": "Cabos"
+  },
+  {
+   "id": "c3",
+   "nome": "Capas e Películas"
+  },
+  {
+   "id": "c4",
+   "nome": "TV Box e Acessórios"
+  },
+  {
+   "id": "c5",
+   "nome": "Áudio"
+  },
+  {
+   "id": "c6",
+   "nome": "Utilidades"
+  }
+ ],
+ "products": [
+  {
+   "id": "imp01",
+   "nome": "Kit carregador Tipo-C (fonte + cabo)",
+   "descricao": "Fonte de parede com cabo Tipo-C, compatível com Android atual e iPhone 15 em diante. Carregamento rápido e seguro.",
+   "categoria": "Carregadores",
+   "preco": 54.9,
+   "precoAntigo": 0,
+   "estoque": 6,
+   "foto": "https://felipe6459.github.io/Loja-Amostra/importados-assets/kit-carregador-tipo-c.svg",
+   "emoji": "🔌",
+   "ativo": true
+  },
+  {
+   "id": "imp02",
+   "nome": "Kit carregador Lightning para iPhone",
+   "descricao": "Fonte de parede com cabo Lightning, compatível com iPhone até o 14. Produto compatível, não original.",
+   "categoria": "Carregadores",
+   "preco": 54.9,
+   "precoAntigo": 0,
+   "estoque": 5,
+   "foto": "https://felipe6459.github.io/Loja-Amostra/importados-assets/kit-carregador-lightning.svg",
+   "emoji": "🔌",
+   "ativo": true
+  },
+  {
+   "id": "imp03",
+   "nome": "Kit carregador V8 (micro-USB)",
+   "descricao": "Fonte com cabo V8 para celular antigo, caixinha de som e outros aparelhos.",
+   "categoria": "Carregadores",
+   "preco": 44.9,
+   "precoAntigo": 0,
+   "estoque": 3,
+   "foto": "https://felipe6459.github.io/Loja-Amostra/importados-assets/kit-carregador-v8.svg",
+   "emoji": "🔌",
+   "ativo": true
+  },
+  {
+   "id": "imp04",
+   "nome": "Cabo Tipo-C avulso",
+   "descricao": "Cabo de dados e carga Tipo-C reforçado, 1 metro.",
+   "categoria": "Cabos",
+   "preco": 27.9,
+   "precoAntigo": 0,
+   "estoque": 4,
+   "foto": "https://felipe6459.github.io/Loja-Amostra/importados-assets/cabo-tipo-c.svg",
+   "emoji": "〰️",
+   "ativo": true
+  },
+  {
+   "id": "imp05",
+   "nome": "Cabo Lightning avulso",
+   "descricao": "Cabo Lightning compatível com iPhone até o 14, 1 metro. Produto compatível, não original.",
+   "categoria": "Cabos",
+   "preco": 27.9,
+   "precoAntigo": 0,
+   "estoque": 3,
+   "foto": "https://felipe6459.github.io/Loja-Amostra/importados-assets/cabo-lightning.svg",
+   "emoji": "〰️",
+   "ativo": true
+  },
+  {
+   "id": "imp06",
+   "nome": "Cabo V8 avulso",
+   "descricao": "Cabo V8 (micro-USB) para carga e dados, 1 metro.",
+   "categoria": "Cabos",
+   "preco": 24.9,
+   "precoAntigo": 0,
+   "estoque": 3,
+   "foto": "https://felipe6459.github.io/Loja-Amostra/importados-assets/cabo-v8.svg",
+   "emoji": "〰️",
+   "ativo": true
+  },
+  {
+   "id": "imp07",
+   "nome": "Capa antishock transparente",
+   "descricao": "Capa transparente reforçada contra quedas. Modelos comuns de iPhone e Android — informe o modelo do seu celular no pedido.",
+   "categoria": "Capas e Películas",
+   "preco": 24.9,
+   "precoAntigo": 0,
+   "estoque": 24,
+   "foto": "https://felipe6459.github.io/Loja-Amostra/importados-assets/capa-antishock.svg",
+   "emoji": "📱",
+   "ativo": true
+  },
+  {
+   "id": "imp08",
+   "nome": "Película de vidro",
+   "descricao": "Película de vidro temperado para proteger a tela. Modelos comuns de iPhone e Android — informe o modelo no pedido.",
+   "categoria": "Capas e Películas",
+   "preco": 19.9,
+   "precoAntigo": 0,
+   "estoque": 24,
+   "foto": "https://felipe6459.github.io/Loja-Amostra/importados-assets/pelicula-vidro.svg",
+   "emoji": "🛡️",
+   "ativo": true
+  },
+  {
+   "id": "imp09",
+   "nome": "Controle remoto para TV Box",
+   "descricao": "Controle de reposição para TV Box. Confira o modelo do seu aparelho.",
+   "categoria": "TV Box e Acessórios",
+   "preco": 27.9,
+   "precoAntigo": 0,
+   "estoque": 8,
+   "foto": "https://felipe6459.github.io/Loja-Amostra/importados-assets/controle-tv-box.svg",
+   "emoji": "🎮",
+   "ativo": true
+  },
+  {
+   "id": "imp10",
+   "nome": "TV Box homologada Anatel",
+   "descricao": "Transforma sua TV comum em Smart TV: aplicativos, vídeos e navegação. Aparelho homologado pela Anatel, com nota.",
+   "categoria": "TV Box e Acessórios",
+   "preco": 229.9,
+   "precoAntigo": 0,
+   "estoque": 2,
+   "foto": "https://felipe6459.github.io/Loja-Amostra/importados-assets/tv-box.svg",
+   "emoji": "📺",
+   "ativo": true
+  },
+  {
+   "id": "imp11",
+   "nome": "Fone de ouvido Bluetooth",
+   "descricao": "Fone sem fio Bluetooth com estojo de carga.",
+   "categoria": "Áudio",
+   "preco": 89.9,
+   "precoAntigo": 0,
+   "estoque": 0,
+   "foto": "https://felipe6459.github.io/Loja-Amostra/importados-assets/fone-bluetooth.svg",
+   "emoji": "🎧",
+   "ativo": true
+  },
+  {
+   "id": "imp12",
+   "nome": "Power bank 10.000mAh",
+   "descricao": "Bateria portátil de 10.000mAh para carregar o celular fora de casa.",
+   "categoria": "Utilidades",
+   "preco": 99.9,
+   "precoAntigo": 0,
+   "estoque": 0,
+   "foto": "https://felipe6459.github.io/Loja-Amostra/importados-assets/power-bank.svg",
+   "emoji": "🔋",
+   "ativo": true
+  },
+  {
+   "id": "imp13",
+   "nome": "Caixa de som Bluetooth",
+   "descricao": "Caixa de som portátil Bluetooth recarregável.",
+   "categoria": "Áudio",
+   "preco": 129.9,
+   "precoAntigo": 0,
+   "estoque": 0,
+   "foto": "https://felipe6459.github.io/Loja-Amostra/importados-assets/caixa-som-bluetooth.svg",
+   "emoji": "🔊",
+   "ativo": true
+  },
+  {
+   "id": "imp14",
+   "nome": "Smartwatch",
+   "descricao": "Relógio inteligente com notificações, passos e frequência cardíaca.",
+   "categoria": "Utilidades",
+   "preco": 149.9,
+   "precoAntigo": 0,
+   "estoque": 0,
+   "foto": "https://felipe6459.github.io/Loja-Amostra/importados-assets/smartwatch.svg",
+   "emoji": "⌚",
+   "ativo": true
+  },
+  {
+   "id": "imp15",
+   "nome": "Suporte veicular para celular",
+   "descricao": "Suporte de celular para carro, fixação firme no painel ou vidro.",
+   "categoria": "Utilidades",
+   "preco": 34.9,
+   "precoAntigo": 0,
+   "estoque": 0,
+   "foto": "https://felipe6459.github.io/Loja-Amostra/importados-assets/suporte-veicular.svg",
+   "emoji": "🚗",
+   "ativo": true
+  },
+  {
+   "id": "imp16",
+   "nome": "Carregador veicular",
+   "descricao": "Carregador de celular para o acendedor do carro, com saída USB.",
+   "categoria": "Carregadores",
+   "preco": 39.9,
+   "precoAntigo": 0,
+   "estoque": 0,
+   "foto": "https://felipe6459.github.io/Loja-Amostra/importados-assets/carregador-veicular.svg",
+   "emoji": "🚙",
+   "ativo": true
+  },
+  {
+   "id": "imp17",
+   "nome": "Adaptador Tipo-C para P2",
+   "descricao": "Adaptador para usar fone com fio P2 em celular Tipo-C.",
+   "categoria": "Cabos",
+   "preco": 29.9,
+   "precoAntigo": 0,
+   "estoque": 0,
+   "foto": "https://felipe6459.github.io/Loja-Amostra/importados-assets/adaptador-tipo-c-p2.svg",
+   "emoji": "🎵",
+   "ativo": true
+  },
+  {
+   "id": "imp18",
+   "nome": "Cabo HDMI",
+   "descricao": "Cabo HDMI para ligar TV Box, notebook e videogame na TV.",
+   "categoria": "Cabos",
+   "preco": 34.9,
+   "precoAntigo": 0,
+   "estoque": 0,
+   "foto": "https://felipe6459.github.io/Loja-Amostra/importados-assets/cabo-hdmi.svg",
+   "emoji": "📺",
+   "ativo": true
+  },
+  {
+   "id": "imp19",
+   "nome": "Fonte 12V para TV Box",
+   "descricao": "Fonte de reposição 12V para TV Box e roteador.",
+   "categoria": "TV Box e Acessórios",
+   "preco": 39.9,
+   "precoAntigo": 0,
+   "estoque": 0,
+   "foto": "https://felipe6459.github.io/Loja-Amostra/importados-assets/fonte-12v-tv-box.svg",
+   "emoji": "🔌",
+   "ativo": true
+  },
+  {
+   "id": "imp20",
+   "nome": "Mouse sem fio",
+   "descricao": "Mouse sem fio para computador e notebook.",
+   "categoria": "Utilidades",
+   "preco": 49.9,
+   "precoAntigo": 0,
+   "estoque": 0,
+   "foto": "https://felipe6459.github.io/Loja-Amostra/importados-assets/mouse-sem-fio.svg",
+   "emoji": "🖱️",
+   "ativo": true
+  },
+  {
+   "id": "imp21",
+   "nome": "Teclado sem fio",
+   "descricao": "Teclado sem fio para computador, notebook e Smart TV.",
+   "categoria": "Utilidades",
+   "preco": 79.9,
+   "precoAntigo": 0,
+   "estoque": 0,
+   "foto": "https://felipe6459.github.io/Loja-Amostra/importados-assets/teclado-sem-fio.svg",
+   "emoji": "⌨️",
+   "ativo": true
+  },
+  {
+   "id": "imp22",
+   "nome": "Pen drive 32GB",
+   "descricao": "Pen drive de 32GB para fotos, vídeos e documentos.",
+   "categoria": "Utilidades",
+   "preco": 44.9,
+   "precoAntigo": 0,
+   "estoque": 0,
+   "foto": "https://felipe6459.github.io/Loja-Amostra/importados-assets/pen-drive-32gb.svg",
+   "emoji": "💾",
+   "ativo": true
+  },
+  {
+   "id": "imp23",
+   "nome": "Cartão de memória 64GB",
+   "descricao": "Cartão microSD de 64GB para celular e câmera.",
+   "categoria": "Utilidades",
+   "preco": 59.9,
+   "precoAntigo": 0,
+   "estoque": 0,
+   "foto": "https://felipe6459.github.io/Loja-Amostra/importados-assets/cartao-memoria-64gb.svg",
+   "emoji": "💾",
+   "ativo": true
+  },
+  {
+   "id": "imp24",
+   "nome": "Ring light com tripé",
+   "descricao": "Iluminação circular para fotos, vídeos e lives.",
+   "categoria": "Utilidades",
+   "preco": 89.9,
+   "precoAntigo": 0,
+   "estoque": 0,
+   "foto": "https://felipe6459.github.io/Loja-Amostra/importados-assets/ring-light.svg",
+   "emoji": "💡",
+   "ativo": true
+  },
+  {
+   "id": "imp25",
+   "nome": "Tripé para celular",
+   "descricao": "Tripé ajustável para celular, ideal para vídeos e chamadas.",
+   "categoria": "Utilidades",
+   "preco": 49.9,
+   "precoAntigo": 0,
+   "estoque": 0,
+   "foto": "https://felipe6459.github.io/Loja-Amostra/importados-assets/tripe-celular.svg",
+   "emoji": "📷",
+   "ativo": true
+  },
+  {
+   "id": "imp26",
+   "nome": "Carregador por indução",
+   "descricao": "Base de carregamento sem fio compatível com celulares com indução.",
+   "categoria": "Carregadores",
+   "preco": 79.9,
+   "precoAntigo": 0,
+   "estoque": 0,
+   "foto": "https://felipe6459.github.io/Loja-Amostra/importados-assets/carregador-inducao.svg",
+   "emoji": "⚡",
+   "ativo": true
+  }
+ ],
+ "zones": [
+  {
+   "id": "z1",
+   "nome": "Centro — Palmeira dos Índios",
+   "taxa": 5
+  },
+  {
+   "id": "z2",
+   "nome": "São Cristóvão / Ribeira",
+   "taxa": 6
+  },
+  {
+   "id": "z3",
+   "nome": "Vila Maria / Natércio Viana",
+   "taxa": 7
+  },
+  {
+   "id": "z4",
+   "nome": "Juca Sampaio / São Francisco",
+   "taxa": 7
+  },
+  {
+   "id": "z5",
+   "nome": "Palmeira de Fora / Canafístula",
+   "taxa": 10
+  },
+  {
+   "id": "z6",
+   "nome": "Quebrangulo e região",
+   "taxa": 15
+  }
+ ],
+ "coupons": []
+}
