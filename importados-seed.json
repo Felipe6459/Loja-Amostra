@@ -61,7 +61,7 @@
     {
       "id": "imp01",
       "nome": "Kit carregador Tipo-C (fonte + cabo)",
-      "descricao": "Fonte de parede com cabo Tipo-C, compatível com Android atual e iPhone 15 em diante. Carregamento rápido e seguro.",
+      "descricao": "Fonte de parede com cabo Tipo-C, compatível com Android atual e iPhone 15 em diante. Carregamento rápido e seguro.\nCompatibilidade: Aparelhos com entrada Tipo-C (Android atual e iPhone 15 em diante).\nNa caixa: 1 fonte de parede e 1 cabo.\nGarantia: Garantia legal de 90 dias contra defeito de fabricação; guarde o comprovante.",
       "categoria": "Carregadores",
       "preco": 54.9,
       "precoAntigo": 0,
@@ -73,7 +73,7 @@
     {
       "id": "imp02",
       "nome": "Kit carregador Lightning para iPhone",
-      "descricao": "Fonte de parede com cabo Lightning, compatível com iPhone até o 14. Produto compatível, não original.",
+      "descricao": "Fonte de parede com cabo Lightning, compatível com iPhone até o 14. Produto compatível, não original.\nCompatibilidade: iPhone com entrada Lightning (até o iPhone 14). Produto compatível, não original.\nNa caixa: 1 fonte de parede e 1 cabo.\nGarantia: Garantia legal de 90 dias contra defeito de fabricação; guarde o comprovante.",
       "categoria": "Carregadores",
       "preco": 54.9,
       "precoAntigo": 0,
@@ -85,7 +85,7 @@
     {
       "id": "imp03",
       "nome": "Kit carregador V8 (micro-USB)",
-      "descricao": "Fonte com cabo V8 para celular antigo, caixinha de som e outros aparelhos.",
+      "descricao": "Fonte com cabo V8 para celular antigo, caixinha de som e outros aparelhos.\nCompatibilidade: Aparelhos com entrada V8 (micro-USB).\nNa caixa: 1 fonte de parede e 1 cabo.\nGarantia: Garantia legal de 90 dias contra defeito de fabricação; guarde o comprovante.",
       "categoria": "Carregadores",
       "preco": 44.9,
       "precoAntigo": 0,
@@ -97,7 +97,7 @@
     {
       "id": "imp04",
       "nome": "Cabo Tipo-C avulso",
-      "descricao": "Cabo de dados e carga Tipo-C reforçado, 1 metro.",
+      "descricao": "Cabo de dados e carga Tipo-C reforçado, 1 metro.\nCompatibilidade: Aparelhos com entrada Tipo-C (Android atual e iPhone 15 em diante).\nNa caixa: 1 unidade do produto anunciado.\nGarantia: Garantia legal de 90 dias contra defeito de fabricação; guarde o comprovante.",
       "categoria": "Cabos",
       "preco": 27.9,
       "precoAntigo": 0,
@@ -109,7 +109,7 @@
     {
       "id": "imp05",
       "nome": "Cabo Lightning avulso",
-      "descricao": "Cabo Lightning compatível com iPhone até o 14, 1 metro. Produto compatível, não original.",
+      "descricao": "Cabo Lightning compatível com iPhone até o 14, 1 metro. Produto compatível, não original.\nCompatibilidade: iPhone com entrada Lightning (até o iPhone 14). Produto compatível, não original.\nNa caixa: 1 unidade do produto anunciado.\nGarantia: Garantia legal de 90 dias contra defeito de fabricação; guarde o comprovante.",
       "categoria": "Cabos",
       "preco": 27.9,
       "precoAntigo": 0,
@@ -121,7 +121,7 @@
     {
       "id": "imp06",
       "nome": "Cabo V8 avulso",
-      "descricao": "Cabo V8 (micro-USB) para carga e dados, 1 metro.",
+      "descricao": "Cabo V8 (micro-USB) para carga e dados, 1 metro.\nCompatibilidade: Aparelhos com entrada V8 (micro-USB).\nNa caixa: 1 unidade do produto anunciado.\nGarantia: Garantia legal de 90 dias contra defeito de fabricação; guarde o comprovante.",
       "categoria": "Cabos",
       "preco": 24.9,
       "precoAntigo": 0,
@@ -133,7 +133,7 @@
     {
       "id": "imp07",
       "nome": "Capa antishock transparente",
-      "descricao": "Capa transparente reforçada contra quedas. Modelos comuns de iPhone e Android — informe o modelo do seu celular no pedido.",
+      "descricao": "Capa transparente reforçada contra quedas. Modelos comuns de iPhone e Android — informe o modelo do seu celular no pedido.\nCompatibilidade: Modelo específico de celular — informe o modelo exato no pedido.\nNa caixa: 1 unidade do produto anunciado.\nGarantia: Garantia legal de 90 dias contra defeito de fabricação; guarde o comprovante.",
       "categoria": "Capas e Películas",
       "preco": 24.9,
       "precoAntigo": 0,
@@ -145,7 +145,7 @@
     {
       "id": "imp08",
       "nome": "Película de vidro",
-      "descricao": "Película de vidro temperado para proteger a tela. Modelos comuns de iPhone e Android — informe o modelo no pedido.",
+      "descricao": "Película de vidro temperado para proteger a tela. Modelos comuns de iPhone e Android — informe o modelo no pedido.\nCompatibilidade: Modelo específico de celular — informe o modelo exato no pedido.\nNa caixa: 1 unidade do produto anunciado.\nGarantia: Garantia legal de 90 dias contra defeito de fabricação; guarde o comprovante.",
       "categoria": "Capas e Películas",
       "preco": 19.9,
       "precoAntigo": 0,
@@ -157,7 +157,7 @@
     {
       "id": "imp09",
       "nome": "Controle remoto para TV Box",
-      "descricao": "Controle de reposição para TV Box. Confira o modelo do seu aparelho.",
+      "descricao": "Controle de reposição para TV Box. Confira o modelo do seu aparelho.\nCompatibilidade: Confira o modelo do seu aparelho antes de comprar; em caso de dúvida, chame no WhatsApp.\nNa caixa: 1 unidade do produto anunciado.\nGarantia: Garantia legal de 90 dias contra defeito de fabricação; guarde o comprovante.",
       "categoria": "TV Box e Acessórios",
       "preco": 27.9,
       "precoAntigo": 0,
@@ -169,7 +169,7 @@
     {
       "id": "imp10",
       "nome": "TV Box homologada Anatel",
-      "descricao": "Transforma sua TV comum em Smart TV: aplicativos, vídeos e navegação. Aparelho homologado pela Anatel, com nota.",
+      "descricao": "Transforma sua TV comum em Smart TV: aplicativos, vídeos e navegação. Aparelho homologado pela Anatel, com nota.\nCompatibilidade: Confira o modelo do seu aparelho antes de comprar; em caso de dúvida, chame no WhatsApp.\nNa caixa: 1 TV Box, controle, fonte e cabo HDMI (confirmar conteúdo do lote pelo WhatsApp).\nGarantia: Garantia legal de 90 dias contra defeito de fabricação; guarde o comprovante.",
       "categoria": "TV Box e Acessórios",
       "preco": 229.9,
       "precoAntigo": 0,
@@ -181,7 +181,7 @@
     {
       "id": "imp11",
       "nome": "Fone de ouvido Bluetooth",
-      "descricao": "Fone sem fio Bluetooth com estojo de carga.",
+      "descricao": "Fone sem fio Bluetooth com estojo de carga.\nCompatibilidade: Celulares e aparelhos com Bluetooth.\nNa caixa: 1 unidade do produto anunciado.\nGarantia: Garantia legal de 90 dias contra defeito de fabricação; guarde o comprovante.",
       "categoria": "Áudio",
       "preco": 89.9,
       "precoAntigo": 0,
@@ -193,7 +193,7 @@
     {
       "id": "imp12",
       "nome": "Power bank 10.000mAh",
-      "descricao": "Bateria portátil de 10.000mAh para carregar o celular fora de casa.",
+      "descricao": "Bateria portátil de 10.000mAh para carregar o celular fora de casa.\nCompatibilidade: Confira o modelo do seu aparelho antes de comprar; em caso de dúvida, chame no WhatsApp.\nNa caixa: 1 unidade do produto anunciado.\nGarantia: Garantia legal de 90 dias contra defeito de fabricação; guarde o comprovante.",
       "categoria": "Utilidades",
       "preco": 99.9,
       "precoAntigo": 0,
@@ -205,7 +205,7 @@
     {
       "id": "imp13",
       "nome": "Caixa de som Bluetooth",
-      "descricao": "Caixa de som portátil Bluetooth recarregável.",
+      "descricao": "Caixa de som portátil Bluetooth recarregável.\nCompatibilidade: Celulares e aparelhos com Bluetooth.\nNa caixa: 1 unidade do produto anunciado.\nGarantia: Garantia legal de 90 dias contra defeito de fabricação; guarde o comprovante.",
       "categoria": "Áudio",
       "preco": 129.9,
       "precoAntigo": 0,
@@ -217,7 +217,7 @@
     {
       "id": "imp14",
       "nome": "Smartwatch",
-      "descricao": "Relógio inteligente com notificações, passos e frequência cardíaca.",
+      "descricao": "Relógio inteligente com notificações, passos e frequência cardíaca.\nCompatibilidade: Celulares e aparelhos com Bluetooth.\nNa caixa: 1 unidade do produto anunciado.\nGarantia: Garantia legal de 90 dias contra defeito de fabricação; guarde o comprovante.",
       "categoria": "Utilidades",
       "preco": 149.9,
       "precoAntigo": 0,
@@ -229,7 +229,7 @@
     {
       "id": "imp15",
       "nome": "Suporte veicular para celular",
-      "descricao": "Suporte de celular para carro, fixação firme no painel ou vidro.",
+      "descricao": "Suporte de celular para carro, fixação firme no painel ou vidro.\nCompatibilidade: Confira o modelo do seu aparelho antes de comprar; em caso de dúvida, chame no WhatsApp.\nNa caixa: 1 unidade do produto anunciado.\nGarantia: Garantia legal de 90 dias contra defeito de fabricação; guarde o comprovante.",
       "categoria": "Utilidades",
       "preco": 34.9,
       "precoAntigo": 0,
@@ -241,7 +241,7 @@
     {
       "id": "imp16",
       "nome": "Carregador veicular",
-      "descricao": "Carregador de celular para o acendedor do carro, com saída USB.",
+      "descricao": "Carregador de celular para o acendedor do carro, com saída USB.\nCompatibilidade: Confira o modelo do seu aparelho antes de comprar; em caso de dúvida, chame no WhatsApp.\nNa caixa: 1 unidade do produto anunciado.\nGarantia: Garantia legal de 90 dias contra defeito de fabricação; guarde o comprovante.",
       "categoria": "Carregadores",
       "preco": 39.9,
       "precoAntigo": 0,
@@ -253,7 +253,7 @@
     {
       "id": "imp17",
       "nome": "Adaptador Tipo-C para P2",
-      "descricao": "Adaptador para usar fone com fio P2 em celular Tipo-C.",
+      "descricao": "Adaptador para usar fone com fio P2 em celular Tipo-C.\nCompatibilidade: Aparelhos com entrada Tipo-C (Android atual e iPhone 15 em diante).\nNa caixa: 1 unidade do produto anunciado.\nGarantia: Garantia legal de 90 dias contra defeito de fabricação; guarde o comprovante.",
       "categoria": "Cabos",
       "preco": 29.9,
       "precoAntigo": 0,
@@ -265,7 +265,7 @@
     {
       "id": "imp18",
       "nome": "Cabo HDMI",
-      "descricao": "Cabo HDMI para ligar TV Box, notebook e videogame na TV.",
+      "descricao": "Cabo HDMI para ligar TV Box, notebook e videogame na TV.\nCompatibilidade: Confira o modelo do seu aparelho antes de comprar; em caso de dúvida, chame no WhatsApp.\nNa caixa: 1 unidade do produto anunciado.\nGarantia: Garantia legal de 90 dias contra defeito de fabricação; guarde o comprovante.",
       "categoria": "Cabos",
       "preco": 34.9,
       "precoAntigo": 0,
@@ -277,7 +277,7 @@
     {
       "id": "imp19",
       "nome": "Fonte 12V para TV Box",
-      "descricao": "Fonte de reposição 12V para TV Box e roteador.",
+      "descricao": "Fonte de reposição 12V para TV Box e roteador.\nCompatibilidade: Confira o modelo do seu aparelho antes de comprar; em caso de dúvida, chame no WhatsApp.\nNa caixa: 1 unidade do produto anunciado.\nGarantia: Garantia legal de 90 dias contra defeito de fabricação; guarde o comprovante.",
       "categoria": "TV Box e Acessórios",
       "preco": 39.9,
       "precoAntigo": 0,
@@ -289,7 +289,7 @@
     {
       "id": "imp20",
       "nome": "Mouse sem fio",
-      "descricao": "Mouse sem fio para computador e notebook.",
+      "descricao": "Mouse sem fio para computador e notebook.\nCompatibilidade: Confira o modelo do seu aparelho antes de comprar; em caso de dúvida, chame no WhatsApp.\nNa caixa: 1 unidade do produto anunciado.\nGarantia: Garantia legal de 90 dias contra defeito de fabricação; guarde o comprovante.",
       "categoria": "Utilidades",
       "preco": 49.9,
       "precoAntigo": 0,
@@ -301,7 +301,7 @@
     {
       "id": "imp21",
       "nome": "Teclado sem fio",
-      "descricao": "Teclado sem fio para computador, notebook e Smart TV.",
+      "descricao": "Teclado sem fio para computador, notebook e Smart TV.\nCompatibilidade: Confira o modelo do seu aparelho antes de comprar; em caso de dúvida, chame no WhatsApp.\nNa caixa: 1 unidade do produto anunciado.\nGarantia: Garantia legal de 90 dias contra defeito de fabricação; guarde o comprovante.",
       "categoria": "Utilidades",
       "preco": 79.9,
       "precoAntigo": 0,
@@ -313,7 +313,7 @@
     {
       "id": "imp22",
       "nome": "Pen drive 32GB",
-      "descricao": "Pen drive de 32GB para fotos, vídeos e documentos.",
+      "descricao": "Pen drive de 32GB para fotos, vídeos e documentos.\nCompatibilidade: Confira o modelo do seu aparelho antes de comprar; em caso de dúvida, chame no WhatsApp.\nNa caixa: 1 unidade do produto anunciado.\nGarantia: Garantia legal de 90 dias contra defeito de fabricação; guarde o comprovante.",
       "categoria": "Utilidades",
       "preco": 44.9,
       "precoAntigo": 0,
@@ -325,7 +325,7 @@
     {
       "id": "imp23",
       "nome": "Cartão de memória 64GB",
-      "descricao": "Cartão microSD de 64GB para celular e câmera.",
+      "descricao": "Cartão microSD de 64GB para celular e câmera.\nCompatibilidade: Confira o modelo do seu aparelho antes de comprar; em caso de dúvida, chame no WhatsApp.\nNa caixa: 1 unidade do produto anunciado.\nGarantia: Garantia legal de 90 dias contra defeito de fabricação; guarde o comprovante.",
       "categoria": "Utilidades",
       "preco": 59.9,
       "precoAntigo": 0,
@@ -337,7 +337,7 @@
     {
       "id": "imp24",
       "nome": "Ring light com tripé",
-      "descricao": "Iluminação circular para fotos, vídeos e lives.",
+      "descricao": "Iluminação circular para fotos, vídeos e lives.\nCompatibilidade: Confira o modelo do seu aparelho antes de comprar; em caso de dúvida, chame no WhatsApp.\nNa caixa: 1 unidade do produto anunciado.\nGarantia: Garantia legal de 90 dias contra defeito de fabricação; guarde o comprovante.",
       "categoria": "Utilidades",
       "preco": 89.9,
       "precoAntigo": 0,
@@ -349,7 +349,7 @@
     {
       "id": "imp25",
       "nome": "Tripé para celular",
-      "descricao": "Tripé ajustável para celular, ideal para vídeos e chamadas.",
+      "descricao": "Tripé ajustável para celular, ideal para vídeos e chamadas.\nCompatibilidade: Confira o modelo do seu aparelho antes de comprar; em caso de dúvida, chame no WhatsApp.\nNa caixa: 1 unidade do produto anunciado.\nGarantia: Garantia legal de 90 dias contra defeito de fabricação; guarde o comprovante.",
       "categoria": "Utilidades",
       "preco": 49.9,
       "precoAntigo": 0,
@@ -361,7 +361,7 @@
     {
       "id": "imp26",
       "nome": "Carregador por indução",
-      "descricao": "Base de carregamento sem fio compatível com celulares com indução.",
+      "descricao": "Base de carregamento sem fio compatível com celulares com indução.\nCompatibilidade: Confira o modelo do seu aparelho antes de comprar; em caso de dúvida, chame no WhatsApp.\nNa caixa: 1 unidade do produto anunciado.\nGarantia: Garantia legal de 90 dias contra defeito de fabricação; guarde o comprovante.",
       "categoria": "Carregadores",
       "preco": 79.9,
       "precoAntigo": 0,
@@ -373,7 +373,7 @@
     {
       "id": "imp27",
       "nome": "Assinatura Cineplayerpro — 1 tela (mensal)",
-      "descricao": "Filmes, séries e canais ao vivo em 1 tela: TV Smart, TV Box, celular ou computador. Ativação pelo WhatsApp após o pagamento.",
+      "descricao": "Filmes, séries e canais ao vivo em 1 tela: TV Smart, TV Box, celular ou computador. Ativação pelo WhatsApp após o pagamento.\nCompatibilidade: TV Smart, TV Box, celular ou computador, conforme o plano. Ativação pelo WhatsApp após o pagamento.\nNa caixa: Produto digital, ativação e instruções pelo WhatsApp.\nGarantia: Suporte pelo WhatsApp durante a assinatura.",
       "categoria": "Assinaturas",
       "preco": 30.0,
       "precoAntigo": 0,
@@ -385,7 +385,7 @@
     {
       "id": "imp28",
       "nome": "Assinatura Cineplayerpro — 2 telas (mensal)",
-      "descricao": "Filmes, séries e canais ao vivo em 2 telas ao mesmo tempo. Ativação pelo WhatsApp após o pagamento.",
+      "descricao": "Filmes, séries e canais ao vivo em 2 telas ao mesmo tempo. Ativação pelo WhatsApp após o pagamento.\nCompatibilidade: TV Smart, TV Box, celular ou computador, conforme o plano. Ativação pelo WhatsApp após o pagamento.\nNa caixa: Produto digital, ativação e instruções pelo WhatsApp.\nGarantia: Suporte pelo WhatsApp durante a assinatura.",
       "categoria": "Assinaturas",
       "preco": 40.0,
       "precoAntigo": 0,
@@ -397,7 +397,7 @@
     {
       "id": "imp29",
       "nome": "Assinatura Cineplayerpro — 3 telas (mensal)",
-      "descricao": "Filmes, séries e canais ao vivo em 3 telas ao mesmo tempo, para a família toda. Ativação pelo WhatsApp após o pagamento.",
+      "descricao": "Filmes, séries e canais ao vivo em 3 telas ao mesmo tempo, para a família toda. Ativação pelo WhatsApp após o pagamento.\nCompatibilidade: TV Smart, TV Box, celular ou computador, conforme o plano. Ativação pelo WhatsApp após o pagamento.\nNa caixa: Produto digital, ativação e instruções pelo WhatsApp.\nGarantia: Suporte pelo WhatsApp durante a assinatura.",
       "categoria": "Assinaturas",
       "preco": 40.99,
       "precoAntigo": 0,
@@ -409,7 +409,7 @@
     {
       "id": "imp30",
       "nome": "Fonte carregadora Tipo-C 20W",
-      "descricao": "Fonte de parede Tipo-C de 20W com carregamento rápido para Android e iPhone 15 em diante.",
+      "descricao": "Fonte de parede Tipo-C de 20W com carregamento rápido para Android e iPhone 15 em diante.\nCompatibilidade: Aparelhos com entrada Tipo-C (Android atual e iPhone 15 em diante).\nNa caixa: 1 unidade do produto anunciado.\nGarantia: Garantia legal de 90 dias contra defeito de fabricação; guarde o comprovante.",
       "categoria": "Carregadores",
       "preco": 44.9,
       "precoAntigo": 0,
@@ -421,7 +421,7 @@
     {
       "id": "imp31",
       "nome": "Fonte carregadora USB dupla",
-      "descricao": "Fonte com duas saídas USB para carregar dois aparelhos ao mesmo tempo.",
+      "descricao": "Fonte com duas saídas USB para carregar dois aparelhos ao mesmo tempo.\nCompatibilidade: Confira o modelo do seu aparelho antes de comprar; em caso de dúvida, chame no WhatsApp.\nNa caixa: 1 unidade do produto anunciado.\nGarantia: Garantia legal de 90 dias contra defeito de fabricação; guarde o comprovante.",
       "categoria": "Carregadores",
       "preco": 39.9,
       "precoAntigo": 0,
@@ -433,7 +433,7 @@
     {
       "id": "imp32",
       "nome": "Kit carregador turbo Tipo-C 65W",
-      "descricao": "Kit turbo de 65W para celular, tablet e notebook compatível.",
+      "descricao": "Kit turbo de 65W para celular, tablet e notebook compatível.\nCompatibilidade: Aparelhos com entrada Tipo-C (Android atual e iPhone 15 em diante).\nNa caixa: 1 fonte de parede e 1 cabo.\nGarantia: Garantia legal de 90 dias contra defeito de fabricação; guarde o comprovante.",
       "categoria": "Carregadores",
       "preco": 79.9,
       "precoAntigo": 0,
@@ -445,7 +445,7 @@
     {
       "id": "imp33",
       "nome": "Kit carregador Lightning turbo",
-      "descricao": "Kit turbo compatível com iPhone até o 14. Produto compatível, não original.",
+      "descricao": "Kit turbo compatível com iPhone até o 14. Produto compatível, não original.\nCompatibilidade: iPhone com entrada Lightning (até o iPhone 14). Produto compatível, não original.\nNa caixa: 1 fonte de parede e 1 cabo.\nGarantia: Garantia legal de 90 dias contra defeito de fabricação; guarde o comprovante.",
       "categoria": "Carregadores",
       "preco": 64.9,
       "precoAntigo": 0,
@@ -457,7 +457,7 @@
     {
       "id": "imp34",
       "nome": "Carregador veicular turbo 2 USB",
-      "descricao": "Carregador de carro com duas saídas USB e carga rápida.",
+      "descricao": "Carregador de carro com duas saídas USB e carga rápida.\nCompatibilidade: Confira o modelo do seu aparelho antes de comprar; em caso de dúvida, chame no WhatsApp.\nNa caixa: 1 unidade do produto anunciado.\nGarantia: Garantia legal de 90 dias contra defeito de fabricação; guarde o comprovante.",
       "categoria": "Carregadores",
       "preco": 49.9,
       "precoAntigo": 0,
@@ -469,7 +469,7 @@
     {
       "id": "imp35",
       "nome": "Carregador veicular Tipo-C",
-      "descricao": "Carregador veicular com saída Tipo-C para carga rápida no carro.",
+      "descricao": "Carregador veicular com saída Tipo-C para carga rápida no carro.\nCompatibilidade: Aparelhos com entrada Tipo-C (Android atual e iPhone 15 em diante).\nNa caixa: 1 unidade do produto anunciado.\nGarantia: Garantia legal de 90 dias contra defeito de fabricação; guarde o comprovante.",
       "categoria": "Carregadores",
       "preco": 54.9,
       "precoAntigo": 0,
@@ -481,7 +481,7 @@
     {
       "id": "imp36",
       "nome": "Power bank 20.000mAh",
-      "descricao": "Bateria portátil de 20.000mAh, várias cargas para o celular.",
+      "descricao": "Bateria portátil de 20.000mAh, várias cargas para o celular.\nCompatibilidade: Confira o modelo do seu aparelho antes de comprar; em caso de dúvida, chame no WhatsApp.\nNa caixa: 1 unidade do produto anunciado.\nGarantia: Garantia legal de 90 dias contra defeito de fabricação; guarde o comprovante.",
       "categoria": "Carregadores",
       "preco": 149.9,
       "precoAntigo": 0,
@@ -493,7 +493,7 @@
     {
       "id": "imp37",
       "nome": "Power bank 5.000mAh compacto",
-      "descricao": "Bateria portátil compacta de 5.000mAh para o dia a dia.",
+      "descricao": "Bateria portátil compacta de 5.000mAh para o dia a dia.\nCompatibilidade: Confira o modelo do seu aparelho antes de comprar; em caso de dúvida, chame no WhatsApp.\nNa caixa: 1 unidade do produto anunciado.\nGarantia: Garantia legal de 90 dias contra defeito de fabricação; guarde o comprovante.",
       "categoria": "Carregadores",
       "preco": 69.9,
       "precoAntigo": 0,
@@ -505,7 +505,7 @@
     {
       "id": "imp38",
       "nome": "Carregador por indução 3 em 1",
-      "descricao": "Base sem fio para celular, relógio inteligente e fone compatíveis.",
+      "descricao": "Base sem fio para celular, relógio inteligente e fone compatíveis.\nCompatibilidade: Confira o modelo do seu aparelho antes de comprar; em caso de dúvida, chame no WhatsApp.\nNa caixa: 1 unidade do produto anunciado.\nGarantia: Garantia legal de 90 dias contra defeito de fabricação; guarde o comprovante.",
       "categoria": "Carregadores",
       "preco": 119.9,
       "precoAntigo": 0,
@@ -517,7 +517,7 @@
     {
       "id": "imp39",
       "nome": "Fonte carregadora V8 completa",
-      "descricao": "Fonte com cabo V8 para aparelhos mais antigos e caixinhas de som.",
+      "descricao": "Fonte com cabo V8 para aparelhos mais antigos e caixinhas de som.\nCompatibilidade: Aparelhos com entrada V8 (micro-USB).\nNa caixa: 1 unidade do produto anunciado.\nGarantia: Garantia legal de 90 dias contra defeito de fabricação; guarde o comprovante.",
       "categoria": "Carregadores",
       "preco": 34.9,
       "precoAntigo": 0,
@@ -529,7 +529,7 @@
     {
       "id": "imp40",
       "nome": "Cabo Tipo-C para Tipo-C 1m",
-      "descricao": "Cabo Tipo-C nas duas pontas, carga rápida e dados, 1 metro.",
+      "descricao": "Cabo Tipo-C nas duas pontas, carga rápida e dados, 1 metro.\nCompatibilidade: Aparelhos com entrada Tipo-C (Android atual e iPhone 15 em diante).\nNa caixa: 1 unidade do produto anunciado.\nGarantia: Garantia legal de 90 dias contra defeito de fabricação; guarde o comprovante.",
       "categoria": "Cabos",
       "preco": 29.9,
       "precoAntigo": 0,
@@ -541,7 +541,7 @@
     {
       "id": "imp41",
       "nome": "Cabo Tipo-C para Tipo-C 2m",
-      "descricao": "Cabo Tipo-C nas duas pontas com 2 metros, ideal para usar longe da tomada.",
+      "descricao": "Cabo Tipo-C nas duas pontas com 2 metros, ideal para usar longe da tomada.\nCompatibilidade: Aparelhos com entrada Tipo-C (Android atual e iPhone 15 em diante).\nNa caixa: 1 unidade do produto anunciado.\nGarantia: Garantia legal de 90 dias contra defeito de fabricação; guarde o comprovante.",
       "categoria": "Cabos",
       "preco": 39.9,
       "precoAntigo": 0,
@@ -553,7 +553,7 @@
     {
       "id": "imp42",
       "nome": "Cabo Lightning 2m",
-      "descricao": "Cabo Lightning compatível com iPhone até o 14, 2 metros. Produto compatível, não original.",
+      "descricao": "Cabo Lightning compatível com iPhone até o 14, 2 metros. Produto compatível, não original.\nCompatibilidade: iPhone com entrada Lightning (até o iPhone 14). Produto compatível, não original.\nNa caixa: 1 unidade do produto anunciado.\nGarantia: Garantia legal de 90 dias contra defeito de fabricação; guarde o comprovante.",
       "categoria": "Cabos",
       "preco": 39.9,
       "precoAntigo": 0,
@@ -565,7 +565,7 @@
     {
       "id": "imp43",
       "nome": "Cabo V8 2m",
-      "descricao": "Cabo V8 (micro-USB) com 2 metros para carga e dados.",
+      "descricao": "Cabo V8 (micro-USB) com 2 metros para carga e dados.\nCompatibilidade: Aparelhos com entrada V8 (micro-USB).\nNa caixa: 1 unidade do produto anunciado.\nGarantia: Garantia legal de 90 dias contra defeito de fabricação; guarde o comprovante.",
       "categoria": "Cabos",
       "preco": 29.9,
       "precoAntigo": 0,
@@ -577,7 +577,7 @@
     {
       "id": "imp44",
       "nome": "Cabo HDMI 2m",
-      "descricao": "Cabo HDMI de 2 metros para TV, TV Box, notebook e videogame.",
+      "descricao": "Cabo HDMI de 2 metros para TV, TV Box, notebook e videogame.\nCompatibilidade: Confira o modelo do seu aparelho antes de comprar; em caso de dúvida, chame no WhatsApp.\nNa caixa: 1 unidade do produto anunciado.\nGarantia: Garantia legal de 90 dias contra defeito de fabricação; guarde o comprovante.",
       "categoria": "Cabos",
       "preco": 44.9,
       "precoAntigo": 0,
@@ -589,7 +589,7 @@
     {
       "id": "imp45",
       "nome": "Cabo HDMI 3m",
-      "descricao": "Cabo HDMI de 3 metros com imagem em alta definição.",
+      "descricao": "Cabo HDMI de 3 metros com imagem em alta definição.\nCompatibilidade: Confira o modelo do seu aparelho antes de comprar; em caso de dúvida, chame no WhatsApp.\nNa caixa: 1 unidade do produto anunciado.\nGarantia: Garantia legal de 90 dias contra defeito de fabricação; guarde o comprovante.",
       "categoria": "Cabos",
       "preco": 54.9,
       "precoAntigo": 0,
@@ -601,7 +601,7 @@
     {
       "id": "imp46",
       "nome": "Cabo auxiliar P2",
-      "descricao": "Cabo de áudio P2 para caixa de som, carro e fone.",
+      "descricao": "Cabo de áudio P2 para caixa de som, carro e fone.\nCompatibilidade: Confira o modelo do seu aparelho antes de comprar; em caso de dúvida, chame no WhatsApp.\nNa caixa: 1 unidade do produto anunciado.\nGarantia: Garantia legal de 90 dias contra defeito de fabricação; guarde o comprovante.",
       "categoria": "Cabos",
       "preco": 19.9,
       "precoAntigo": 0,
@@ -613,7 +613,7 @@
     {
       "id": "imp47",
       "nome": "Adaptador Lightning para P2",
-      "descricao": "Adaptador para fone com fio P2 em iPhone compatível. Produto compatível, não original.",
+      "descricao": "Adaptador para fone com fio P2 em iPhone compatível. Produto compatível, não original.\nCompatibilidade: iPhone com entrada Lightning (até o iPhone 14). Produto compatível, não original.\nNa caixa: 1 unidade do produto anunciado.\nGarantia: Garantia legal de 90 dias contra defeito de fabricação; guarde o comprovante.",
       "categoria": "Cabos",
       "preco": 34.9,
       "precoAntigo": 0,
@@ -625,7 +625,7 @@
     {
       "id": "imp48",
       "nome": "Cabo 3 em 1 (Tipo-C, Lightning e V8)",
-      "descricao": "Um cabo só com três pontas para carregar qualquer celular.",
+      "descricao": "Um cabo só com três pontas para carregar qualquer celular.\nCompatibilidade: iPhone com entrada Lightning (até o iPhone 14). Produto compatível, não original.\nNa caixa: 1 unidade do produto anunciado.\nGarantia: Garantia legal de 90 dias contra defeito de fabricação; guarde o comprovante.",
       "categoria": "Cabos",
       "preco": 34.9,
       "precoAntigo": 0,
@@ -637,7 +637,7 @@
     {
       "id": "imp49",
       "nome": "Extensor USB 1,5m",
-      "descricao": "Extensor USB para afastar pen drive, mouse e adaptadores do aparelho.",
+      "descricao": "Extensor USB para afastar pen drive, mouse e adaptadores do aparelho.\nCompatibilidade: Confira o modelo do seu aparelho antes de comprar; em caso de dúvida, chame no WhatsApp.\nNa caixa: 1 unidade do produto anunciado.\nGarantia: Garantia legal de 90 dias contra defeito de fabricação; guarde o comprovante.",
       "categoria": "Cabos",
       "preco": 24.9,
       "precoAntigo": 0,
@@ -649,7 +649,7 @@
     {
       "id": "imp50",
       "nome": "Capa antishock iPhone 11",
-      "descricao": "Capa transparente reforçada contra quedas para iPhone 11.",
+      "descricao": "Capa transparente reforçada contra quedas para iPhone 11.\nCompatibilidade: Modelo específico de celular — informe o modelo exato no pedido.\nNa caixa: 1 unidade do produto anunciado.\nGarantia: Garantia legal de 90 dias contra defeito de fabricação; guarde o comprovante.",
       "categoria": "Capas e Películas",
       "preco": 24.9,
       "precoAntigo": 0,
@@ -661,7 +661,7 @@
     {
       "id": "imp51",
       "nome": "Capa antishock iPhone 12",
-      "descricao": "Capa transparente reforçada contra quedas para iPhone 12.",
+      "descricao": "Capa transparente reforçada contra quedas para iPhone 12.\nCompatibilidade: Modelo específico de celular — informe o modelo exato no pedido.\nNa caixa: 1 unidade do produto anunciado.\nGarantia: Garantia legal de 90 dias contra defeito de fabricação; guarde o comprovante.",
       "categoria": "Capas e Películas",
       "preco": 24.9,
       "precoAntigo": 0,
@@ -673,7 +673,7 @@
     {
       "id": "imp52",
       "nome": "Capa antishock iPhone 13",
-      "descricao": "Capa transparente reforçada contra quedas para iPhone 13.",
+      "descricao": "Capa transparente reforçada contra quedas para iPhone 13.\nCompatibilidade: Modelo específico de celular — informe o modelo exato no pedido.\nNa caixa: 1 unidade do produto anunciado.\nGarantia: Garantia legal de 90 dias contra defeito de fabricação; guarde o comprovante.",
       "categoria": "Capas e Películas",
       "preco": 24.9,
       "precoAntigo": 0,
@@ -685,7 +685,7 @@
     {
       "id": "imp53",
       "nome": "Capa antishock iPhone 14",
-      "descricao": "Capa transparente reforçada contra quedas para iPhone 14.",
+      "descricao": "Capa transparente reforçada contra quedas para iPhone 14.\nCompatibilidade: Modelo específico de celular — informe o modelo exato no pedido.\nNa caixa: 1 unidade do produto anunciado.\nGarantia: Garantia legal de 90 dias contra defeito de fabricação; guarde o comprovante.",
       "categoria": "Capas e Películas",
       "preco": 24.9,
       "precoAntigo": 0,
@@ -697,7 +697,7 @@
     {
       "id": "imp54",
       "nome": "Capa antishock iPhone 15",
-      "descricao": "Capa transparente reforçada contra quedas para iPhone 15.",
+      "descricao": "Capa transparente reforçada contra quedas para iPhone 15.\nCompatibilidade: Modelo específico de celular — informe o modelo exato no pedido.\nNa caixa: 1 unidade do produto anunciado.\nGarantia: Garantia legal de 90 dias contra defeito de fabricação; guarde o comprovante.",
       "categoria": "Capas e Películas",
       "preco": 29.9,
       "precoAntigo": 0,
@@ -709,7 +709,7 @@
     {
       "id": "imp55",
       "nome": "Capa de silicone colorida",
-      "descricao": "Capa de silicone macia em cores variadas. Informe o modelo do celular no pedido.",
+      "descricao": "Capa de silicone macia em cores variadas. Informe o modelo do celular no pedido.\nCompatibilidade: Modelo específico de celular — informe o modelo exato no pedido.\nNa caixa: 1 unidade do produto anunciado.\nGarantia: Garantia legal de 90 dias contra defeito de fabricação; guarde o comprovante.",
       "categoria": "Capas e Películas",
       "preco": 29.9,
       "precoAntigo": 0,
@@ -721,7 +721,7 @@
     {
       "id": "imp56",
       "nome": "Capa carteira com porta-cartão",
-      "descricao": "Capa carteira com espaço para cartão e dinheiro. Informe o modelo no pedido.",
+      "descricao": "Capa carteira com espaço para cartão e dinheiro. Informe o modelo no pedido.\nCompatibilidade: Modelo específico de celular — informe o modelo exato no pedido.\nNa caixa: 1 unidade do produto anunciado.\nGarantia: Garantia legal de 90 dias contra defeito de fabricação; guarde o comprovante.",
       "categoria": "Capas e Películas",
       "preco": 44.9,
       "precoAntigo": 0,
@@ -733,7 +733,7 @@
     {
       "id": "imp57",
       "nome": "Capa com suporte e anel",
-      "descricao": "Capa com anel de apoio para segurar e assistir vídeos. Informe o modelo no pedido.",
+      "descricao": "Capa com anel de apoio para segurar e assistir vídeos. Informe o modelo no pedido.\nCompatibilidade: Modelo específico de celular — informe o modelo exato no pedido.\nNa caixa: 1 unidade do produto anunciado.\nGarantia: Garantia legal de 90 dias contra defeito de fabricação; guarde o comprovante.",
       "categoria": "Capas e Películas",
       "preco": 34.9,
       "precoAntigo": 0,
@@ -745,7 +745,7 @@
     {
       "id": "imp58",
       "nome": "Película de vidro iPhone 11/12/13/14",
-      "descricao": "Película de vidro temperado para iPhone 11, 12, 13 ou 14 — informe o modelo.",
+      "descricao": "Película de vidro temperado para iPhone 11, 12, 13 ou 14 — informe o modelo.\nCompatibilidade: Modelo específico de celular — informe o modelo exato no pedido.\nNa caixa: 1 unidade do produto anunciado.\nGarantia: Garantia legal de 90 dias contra defeito de fabricação; guarde o comprovante.",
       "categoria": "Capas e Películas",
       "preco": 19.9,
       "precoAntigo": 0,
@@ -757,7 +757,7 @@
     {
       "id": "imp59",
       "nome": "Película de vidro Android",
-      "descricao": "Película de vidro temperado para Android — informe o modelo do celular.",
+      "descricao": "Película de vidro temperado para Android — informe o modelo do celular.\nCompatibilidade: Modelo específico de celular — informe o modelo exato no pedido.\nNa caixa: 1 unidade do produto anunciado.\nGarantia: Garantia legal de 90 dias contra defeito de fabricação; guarde o comprovante.",
       "categoria": "Capas e Películas",
       "preco": 19.9,
       "precoAntigo": 0,
@@ -769,7 +769,7 @@
     {
       "id": "imp60",
       "nome": "Película de privacidade",
-      "descricao": "Película que escurece a tela de lado para ninguém espiar. Informe o modelo.",
+      "descricao": "Película que escurece a tela de lado para ninguém espiar. Informe o modelo.\nCompatibilidade: Modelo específico de celular — informe o modelo exato no pedido.\nNa caixa: 1 unidade do produto anunciado.\nGarantia: Garantia legal de 90 dias contra defeito de fabricação; guarde o comprovante.",
       "categoria": "Capas e Películas",
       "preco": 34.9,
       "precoAntigo": 0,
@@ -781,7 +781,7 @@
     {
       "id": "imp61",
       "nome": "Película de câmera",
-      "descricao": "Proteção de vidro para as lentes da câmera do celular.",
+      "descricao": "Proteção de vidro para as lentes da câmera do celular.\nCompatibilidade: Modelo específico de celular — informe o modelo exato no pedido.\nNa caixa: 1 unidade do produto anunciado.\nGarantia: Garantia legal de 90 dias contra defeito de fabricação; guarde o comprovante.",
       "categoria": "Capas e Películas",
       "preco": 19.9,
       "precoAntigo": 0,
@@ -793,7 +793,7 @@
     {
       "id": "imp62",
       "nome": "Kit capa + película",
-      "descricao": "Capa antishock e película de vidro juntas. Informe o modelo do celular.",
+      "descricao": "Capa antishock e película de vidro juntas. Informe o modelo do celular.\nCompatibilidade: Modelo específico de celular — informe o modelo exato no pedido.\nNa caixa: 1 capa e 1 película de vidro.\nGarantia: Garantia legal de 90 dias contra defeito de fabricação; guarde o comprovante.",
       "categoria": "Capas e Películas",
       "preco": 39.9,
       "precoAntigo": 0,
@@ -805,7 +805,7 @@
     {
       "id": "imp63",
       "nome": "Capa à prova d'água para celular",
-      "descricao": "Bolsa impermeável para usar o celular na piscina, praia e chuva.",
+      "descricao": "Bolsa impermeável para usar o celular na piscina, praia e chuva.\nCompatibilidade: Modelo específico de celular — informe o modelo exato no pedido.\nNa caixa: 1 unidade do produto anunciado.\nGarantia: Garantia legal de 90 dias contra defeito de fabricação; guarde o comprovante.",
       "categoria": "Capas e Películas",
       "preco": 29.9,
       "precoAntigo": 0,
@@ -817,7 +817,7 @@
     {
       "id": "imp64",
       "nome": "Fone Bluetooth com estojo digital",
-      "descricao": "Fone sem fio com estojo que mostra a bateria em visor digital.",
+      "descricao": "Fone sem fio com estojo que mostra a bateria em visor digital.\nCompatibilidade: Celulares e aparelhos com Bluetooth.\nNa caixa: 1 unidade do produto anunciado.\nGarantia: Garantia legal de 90 dias contra defeito de fabricação; guarde o comprovante.",
       "categoria": "Áudio",
       "preco": 109.9,
       "precoAntigo": 0,
@@ -829,7 +829,7 @@
     {
       "id": "imp65",
       "nome": "Fone de ouvido com fio P2",
-      "descricao": "Fone com fio e microfone para chamadas e música.",
+      "descricao": "Fone com fio e microfone para chamadas e música.\nCompatibilidade: Celulares e aparelhos com Bluetooth.\nNa caixa: 1 unidade do produto anunciado.\nGarantia: Garantia legal de 90 dias contra defeito de fabricação; guarde o comprovante.",
       "categoria": "Áudio",
       "preco": 24.9,
       "precoAntigo": 0,
@@ -841,7 +841,7 @@
     {
       "id": "imp66",
       "nome": "Fone gamer com microfone",
-      "descricao": "Fone com microfone para jogos no celular e no computador.",
+      "descricao": "Fone com microfone para jogos no celular e no computador.\nCompatibilidade: Celulares e aparelhos com Bluetooth.\nNa caixa: 1 unidade do produto anunciado.\nGarantia: Garantia legal de 90 dias contra defeito de fabricação; guarde o comprovante.",
       "categoria": "Áudio",
       "preco": 89.9,
       "precoAntigo": 0,
@@ -853,7 +853,7 @@
     {
       "id": "imp67",
       "nome": "Headphone Bluetooth dobrável",
-      "descricao": "Fone grande sem fio, dobrável, com bateria de longa duração.",
+      "descricao": "Fone grande sem fio, dobrável, com bateria de longa duração.\nCompatibilidade: Celulares e aparelhos com Bluetooth.\nNa caixa: 1 unidade do produto anunciado.\nGarantia: Garantia legal de 90 dias contra defeito de fabricação; guarde o comprovante.",
       "categoria": "Áudio",
       "preco": 129.9,
       "precoAntigo": 0,
@@ -865,7 +865,7 @@
     {
       "id": "imp68",
       "nome": "Caixa de som Bluetooth grande",
-      "descricao": "Caixa de som potente para festas e churrasco, recarregável.",
+      "descricao": "Caixa de som potente para festas e churrasco, recarregável.\nCompatibilidade: Celulares e aparelhos com Bluetooth.\nNa caixa: 1 unidade do produto anunciado.\nGarantia: Garantia legal de 90 dias contra defeito de fabricação; guarde o comprovante.",
       "categoria": "Áudio",
       "preco": 199.9,
       "precoAntigo": 0,
@@ -877,7 +877,7 @@
     {
       "id": "imp69",
       "nome": "Caixa de som à prova d'água",
-      "descricao": "Caixa de som Bluetooth resistente a respingos, ideal para piscina.",
+      "descricao": "Caixa de som Bluetooth resistente a respingos, ideal para piscina.\nCompatibilidade: Celulares e aparelhos com Bluetooth.\nNa caixa: 1 unidade do produto anunciado.\nGarantia: Garantia legal de 90 dias contra defeito de fabricação; guarde o comprovante.",
       "categoria": "Áudio",
       "preco": 149.9,
       "precoAntigo": 0,
@@ -889,7 +889,7 @@
     {
       "id": "imp70",
       "nome": "Mini caixa de som Bluetooth",
-      "descricao": "Caixinha de som compacta para levar para qualquer lugar.",
+      "descricao": "Caixinha de som compacta para levar para qualquer lugar.\nCompatibilidade: Celulares e aparelhos com Bluetooth.\nNa caixa: 1 unidade do produto anunciado.\nGarantia: Garantia legal de 90 dias contra defeito de fabricação; guarde o comprovante.",
       "categoria": "Áudio",
       "preco": 59.9,
       "precoAntigo": 0,
@@ -901,7 +901,7 @@
     {
       "id": "imp71",
       "nome": "Microfone de lapela sem fio",
-      "descricao": "Microfone sem fio para gravar vídeos, lives e entrevistas pelo celular.",
+      "descricao": "Microfone sem fio para gravar vídeos, lives e entrevistas pelo celular.\nCompatibilidade: Celulares e aparelhos com Bluetooth.\nNa caixa: 1 unidade do produto anunciado.\nGarantia: Garantia legal de 90 dias contra defeito de fabricação; guarde o comprovante.",
       "categoria": "Áudio",
       "preco": 99.9,
       "precoAntigo": 0,
@@ -913,7 +913,7 @@
     {
       "id": "imp72",
       "nome": "Adaptador Bluetooth para carro",
-      "descricao": "Adaptador que toca música do celular no som do carro pelo rádio.",
+      "descricao": "Adaptador que toca música do celular no som do carro pelo rádio.\nCompatibilidade: Celulares e aparelhos com Bluetooth.\nNa caixa: 1 unidade do produto anunciado.\nGarantia: Garantia legal de 90 dias contra defeito de fabricação; guarde o comprovante.",
       "categoria": "Áudio",
       "preco": 49.9,
       "precoAntigo": 0,
@@ -925,7 +925,7 @@
     {
       "id": "imp73",
       "nome": "Fone Bluetooth esportivo",
-      "descricao": "Fone sem fio firme na orelha, ideal para corrida e academia.",
+      "descricao": "Fone sem fio firme na orelha, ideal para corrida e academia.\nCompatibilidade: Celulares e aparelhos com Bluetooth.\nNa caixa: 1 unidade do produto anunciado.\nGarantia: Garantia legal de 90 dias contra defeito de fabricação; guarde o comprovante.",
       "categoria": "Áudio",
       "preco": 99.9,
       "precoAntigo": 0,
@@ -937,7 +937,7 @@
     {
       "id": "imp74",
       "nome": "Controle remoto universal para TV",
-      "descricao": "Controle universal que funciona na maioria das TVs.",
+      "descricao": "Controle universal que funciona na maioria das TVs.\nCompatibilidade: Confira o modelo do seu aparelho antes de comprar; em caso de dúvida, chame no WhatsApp.\nNa caixa: 1 unidade do produto anunciado.\nGarantia: Garantia legal de 90 dias contra defeito de fabricação; guarde o comprovante.",
       "categoria": "TV Box e Acessórios",
       "preco": 39.9,
       "precoAntigo": 0,
@@ -949,7 +949,7 @@
     {
       "id": "imp75",
       "nome": "Controle com teclado para TV Box",
-      "descricao": "Controle com teclado para digitar fácil na TV Box e Smart TV.",
+      "descricao": "Controle com teclado para digitar fácil na TV Box e Smart TV.\nCompatibilidade: Confira o modelo do seu aparelho antes de comprar; em caso de dúvida, chame no WhatsApp.\nNa caixa: 1 unidade do produto anunciado.\nGarantia: Garantia legal de 90 dias contra defeito de fabricação; guarde o comprovante.",
       "categoria": "TV Box e Acessórios",
       "preco": 59.9,
       "precoAntigo": 0,
@@ -961,7 +961,7 @@
     {
       "id": "imp76",
       "nome": "Mini teclado sem fio para TV Box",
-      "descricao": "Teclado compacto sem fio para TV Box, Smart TV e computador.",
+      "descricao": "Teclado compacto sem fio para TV Box, Smart TV e computador.\nCompatibilidade: Confira o modelo do seu aparelho antes de comprar; em caso de dúvida, chame no WhatsApp.\nNa caixa: 1 unidade do produto anunciado.\nGarantia: Garantia legal de 90 dias contra defeito de fabricação; guarde o comprovante.",
       "categoria": "TV Box e Acessórios",
       "preco": 69.9,
       "precoAntigo": 0,
@@ -973,7 +973,7 @@
     {
       "id": "imp77",
       "nome": "Antena digital interna para TV",
-      "descricao": "Antena interna para canais abertos digitais em alta definição.",
+      "descricao": "Antena interna para canais abertos digitais em alta definição.\nCompatibilidade: Confira o modelo do seu aparelho antes de comprar; em caso de dúvida, chame no WhatsApp.\nNa caixa: 1 unidade do produto anunciado.\nGarantia: Garantia legal de 90 dias contra defeito de fabricação; guarde o comprovante.",
       "categoria": "TV Box e Acessórios",
       "preco": 49.9,
       "precoAntigo": 0,
@@ -985,7 +985,7 @@
     {
       "id": "imp78",
       "nome": "Suporte de parede para TV 32 a 55 polegadas",
-      "descricao": "Suporte articulado de parede para TVs de 32 a 55 polegadas.",
+      "descricao": "Suporte articulado de parede para TVs de 32 a 55 polegadas.\nCompatibilidade: Confira o modelo do seu aparelho antes de comprar; em caso de dúvida, chame no WhatsApp.\nNa caixa: 1 unidade do produto anunciado.\nGarantia: Garantia legal de 90 dias contra defeito de fabricação; guarde o comprovante.",
       "categoria": "TV Box e Acessórios",
       "preco": 79.9,
       "precoAntigo": 0,
@@ -997,7 +997,7 @@
     {
       "id": "imp79",
       "nome": "Cabo de antena coaxial 5m",
-      "descricao": "Cabo coaxial de 5 metros para antena de TV.",
+      "descricao": "Cabo coaxial de 5 metros para antena de TV.\nCompatibilidade: Confira o modelo do seu aparelho antes de comprar; em caso de dúvida, chame no WhatsApp.\nNa caixa: 1 unidade do produto anunciado.\nGarantia: Garantia legal de 90 dias contra defeito de fabricação; guarde o comprovante.",
       "categoria": "TV Box e Acessórios",
       "preco": 34.9,
       "precoAntigo": 0,
@@ -1009,7 +1009,7 @@
     {
       "id": "imp80",
       "nome": "Fonte 5V para TV Box e roteador",
-      "descricao": "Fonte de reposição 5V para TV Box, roteador e outros aparelhos.",
+      "descricao": "Fonte de reposição 5V para TV Box, roteador e outros aparelhos.\nCompatibilidade: Confira o modelo do seu aparelho antes de comprar; em caso de dúvida, chame no WhatsApp.\nNa caixa: 1 unidade do produto anunciado.\nGarantia: Garantia legal de 90 dias contra defeito de fabricação; guarde o comprovante.",
       "categoria": "TV Box e Acessórios",
       "preco": 34.9,
       "precoAntigo": 0,
@@ -1021,7 +1021,7 @@
     {
       "id": "imp81",
       "nome": "Conversor digital para TV antiga",
-      "descricao": "Conversor para assistir canais digitais em TV antiga.",
+      "descricao": "Conversor para assistir canais digitais em TV antiga.\nCompatibilidade: Confira o modelo do seu aparelho antes de comprar; em caso de dúvida, chame no WhatsApp.\nNa caixa: 1 unidade do produto anunciado.\nGarantia: Garantia legal de 90 dias contra defeito de fabricação; guarde o comprovante.",
       "categoria": "TV Box e Acessórios",
       "preco": 129.9,
       "precoAntigo": 0,
@@ -1033,7 +1033,7 @@
     {
       "id": "imp82",
       "nome": "Mouse com fio USB",
-      "descricao": "Mouse com fio para computador e notebook.",
+      "descricao": "Mouse com fio para computador e notebook.\nCompatibilidade: Confira o modelo do seu aparelho antes de comprar; em caso de dúvida, chame no WhatsApp.\nNa caixa: 1 unidade do produto anunciado.\nGarantia: Garantia legal de 90 dias contra defeito de fabricação; guarde o comprovante.",
       "categoria": "Informática",
       "preco": 34.9,
       "precoAntigo": 0,
@@ -1045,7 +1045,7 @@
     {
       "id": "imp83",
       "nome": "Mouse gamer com fio",
-      "descricao": "Mouse gamer com luzes e botões extras.",
+      "descricao": "Mouse gamer com luzes e botões extras.\nCompatibilidade: Confira o modelo do seu aparelho antes de comprar; em caso de dúvida, chame no WhatsApp.\nNa caixa: 1 unidade do produto anunciado.\nGarantia: Garantia legal de 90 dias contra defeito de fabricação; guarde o comprovante.",
       "categoria": "Informática",
       "preco": 69.9,
       "precoAntigo": 0,
@@ -1057,7 +1057,7 @@
     {
       "id": "imp84",
       "nome": "Teclado com fio USB",
-      "descricao": "Teclado com fio para computador e notebook.",
+      "descricao": "Teclado com fio para computador e notebook.\nCompatibilidade: Confira o modelo do seu aparelho antes de comprar; em caso de dúvida, chame no WhatsApp.\nNa caixa: 1 unidade do produto anunciado.\nGarantia: Garantia legal de 90 dias contra defeito de fabricação; guarde o comprovante.",
       "categoria": "Informática",
       "preco": 59.9,
       "precoAntigo": 0,
@@ -1069,7 +1069,7 @@
     {
       "id": "imp85",
       "nome": "Kit teclado e mouse sem fio",
-      "descricao": "Teclado e mouse sem fio no mesmo receptor USB.",
+      "descricao": "Teclado e mouse sem fio no mesmo receptor USB.\nCompatibilidade: Confira o modelo do seu aparelho antes de comprar; em caso de dúvida, chame no WhatsApp.\nNa caixa: 1 teclado, 1 mouse e 1 receptor USB.\nGarantia: Garantia legal de 90 dias contra defeito de fabricação; guarde o comprovante.",
       "categoria": "Informática",
       "preco": 119.9,
       "precoAntigo": 0,
@@ -1081,7 +1081,7 @@
     {
       "id": "imp86",
       "nome": "Pen drive 64GB",
-      "descricao": "Pen drive de 64GB para fotos, vídeos e documentos.",
+      "descricao": "Pen drive de 64GB para fotos, vídeos e documentos.\nCompatibilidade: Confira o modelo do seu aparelho antes de comprar; em caso de dúvida, chame no WhatsApp.\nNa caixa: 1 unidade do produto anunciado.\nGarantia: Garantia legal de 90 dias contra defeito de fabricação; guarde o comprovante.",
       "categoria": "Informática",
       "preco": 59.9,
       "precoAntigo": 0,
@@ -1093,7 +1093,7 @@
     {
       "id": "imp87",
       "nome": "Pen drive 128GB",
-      "descricao": "Pen drive de 128GB para guardar muitos arquivos.",
+      "descricao": "Pen drive de 128GB para guardar muitos arquivos.\nCompatibilidade: Confira o modelo do seu aparelho antes de comprar; em caso de dúvida, chame no WhatsApp.\nNa caixa: 1 unidade do produto anunciado.\nGarantia: Garantia legal de 90 dias contra defeito de fabricação; guarde o comprovante.",
       "categoria": "Informática",
       "preco": 89.9,
       "precoAntigo": 0,
@@ -1105,7 +1105,7 @@
     {
       "id": "imp88",
       "nome": "Cartão de memória 32GB",
-      "descricao": "Cartão microSD de 32GB para celular e câmera.",
+      "descricao": "Cartão microSD de 32GB para celular e câmera.\nCompatibilidade: Confira o modelo do seu aparelho antes de comprar; em caso de dúvida, chame no WhatsApp.\nNa caixa: 1 unidade do produto anunciado.\nGarantia: Garantia legal de 90 dias contra defeito de fabricação; guarde o comprovante.",
       "categoria": "Informática",
       "preco": 44.9,
       "precoAntigo": 0,
@@ -1117,7 +1117,7 @@
     {
       "id": "imp89",
       "nome": "Cartão de memória 128GB",
-      "descricao": "Cartão microSD de 128GB para celular e câmera.",
+      "descricao": "Cartão microSD de 128GB para celular e câmera.\nCompatibilidade: Confira o modelo do seu aparelho antes de comprar; em caso de dúvida, chame no WhatsApp.\nNa caixa: 1 unidade do produto anunciado.\nGarantia: Garantia legal de 90 dias contra defeito de fabricação; guarde o comprovante.",
       "categoria": "Informática",
       "preco": 99.9,
       "precoAntigo": 0,
@@ -1129,7 +1129,7 @@
     {
       "id": "imp90",
       "nome": "Hub USB com 4 portas",
-      "descricao": "Adaptador que transforma uma entrada USB em quatro.",
+      "descricao": "Adaptador que transforma uma entrada USB em quatro.\nCompatibilidade: Confira o modelo do seu aparelho antes de comprar; em caso de dúvida, chame no WhatsApp.\nNa caixa: 1 unidade do produto anunciado.\nGarantia: Garantia legal de 90 dias contra defeito de fabricação; guarde o comprovante.",
       "categoria": "Informática",
       "preco": 49.9,
       "precoAntigo": 0,
@@ -1141,7 +1141,7 @@
     {
       "id": "imp91",
       "nome": "Adaptador Tipo-C para HDMI",
-      "descricao": "Liga celular e notebook compatíveis direto na TV pelo HDMI.",
+      "descricao": "Liga celular e notebook compatíveis direto na TV pelo HDMI.\nCompatibilidade: Aparelhos com entrada Tipo-C (Android atual e iPhone 15 em diante).\nNa caixa: 1 unidade do produto anunciado.\nGarantia: Garantia legal de 90 dias contra defeito de fabricação; guarde o comprovante.",
       "categoria": "Informática",
       "preco": 69.9,
       "precoAntigo": 0,
@@ -1153,7 +1153,7 @@
     {
       "id": "imp92",
       "nome": "Smartwatch com chamadas Bluetooth",
-      "descricao": "Relógio inteligente que atende chamadas e mostra notificações.",
+      "descricao": "Relógio inteligente que atende chamadas e mostra notificações.\nCompatibilidade: Celulares e aparelhos com Bluetooth.\nNa caixa: 1 unidade do produto anunciado.\nGarantia: Garantia legal de 90 dias contra defeito de fabricação; guarde o comprovante.",
       "categoria": "Utilidades",
       "preco": 179.9,
       "precoAntigo": 0,
@@ -1165,7 +1165,7 @@
     {
       "id": "imp93",
       "nome": "Pulseira para smartwatch",
-      "descricao": "Pulseira de reposição para relógio inteligente — informe o modelo.",
+      "descricao": "Pulseira de reposição para relógio inteligente — informe o modelo.\nCompatibilidade: Celulares e aparelhos com Bluetooth.\nNa caixa: 1 unidade do produto anunciado.\nGarantia: Garantia legal de 90 dias contra defeito de fabricação; guarde o comprovante.",
       "categoria": "Utilidades",
       "preco": 29.9,
       "precoAntigo": 0,
@@ -1177,7 +1177,7 @@
     {
       "id": "imp94",
       "nome": "Suporte de celular para moto",
-      "descricao": "Suporte firme de celular para guidão de moto e bicicleta.",
+      "descricao": "Suporte firme de celular para guidão de moto e bicicleta.\nCompatibilidade: Confira o modelo do seu aparelho antes de comprar; em caso de dúvida, chame no WhatsApp.\nNa caixa: 1 unidade do produto anunciado.\nGarantia: Garantia legal de 90 dias contra defeito de fabricação; guarde o comprovante.",
       "categoria": "Utilidades",
       "preco": 49.9,
       "precoAntigo": 0,
@@ -1189,7 +1189,7 @@
     {
       "id": "imp95",
       "nome": "Suporte de mesa para celular",
-      "descricao": "Suporte ajustável para assistir vídeos e fazer chamadas na mesa.",
+      "descricao": "Suporte ajustável para assistir vídeos e fazer chamadas na mesa.\nCompatibilidade: Confira o modelo do seu aparelho antes de comprar; em caso de dúvida, chame no WhatsApp.\nNa caixa: 1 unidade do produto anunciado.\nGarantia: Garantia legal de 90 dias contra defeito de fabricação; guarde o comprovante.",
       "categoria": "Utilidades",
       "preco": 34.9,
       "precoAntigo": 0,
@@ -1201,7 +1201,7 @@
     {
       "id": "imp96",
       "nome": "Ring light de mesa",
-      "descricao": "Iluminação circular compacta para fotos e vídeos.",
+      "descricao": "Iluminação circular compacta para fotos e vídeos.\nCompatibilidade: Confira o modelo do seu aparelho antes de comprar; em caso de dúvida, chame no WhatsApp.\nNa caixa: 1 unidade do produto anunciado.\nGarantia: Garantia legal de 90 dias contra defeito de fabricação; guarde o comprovante.",
       "categoria": "Utilidades",
       "preco": 59.9,
       "precoAntigo": 0,
@@ -1213,7 +1213,7 @@
     {
       "id": "imp97",
       "nome": "Luminária LED recarregável",
-      "descricao": "Luminária de LED recarregável para estudo e falta de energia.",
+      "descricao": "Luminária de LED recarregável para estudo e falta de energia.\nCompatibilidade: Confira o modelo do seu aparelho antes de comprar; em caso de dúvida, chame no WhatsApp.\nNa caixa: 1 unidade do produto anunciado.\nGarantia: Garantia legal de 90 dias contra defeito de fabricação; guarde o comprovante.",
       "categoria": "Utilidades",
       "preco": 49.9,
       "precoAntigo": 0,
@@ -1225,7 +1225,7 @@
     {
       "id": "imp98",
       "nome": "Lanterna LED recarregável",
-      "descricao": "Lanterna forte recarregável por USB.",
+      "descricao": "Lanterna forte recarregável por USB.\nCompatibilidade: Confira o modelo do seu aparelho antes de comprar; em caso de dúvida, chame no WhatsApp.\nNa caixa: 1 unidade do produto anunciado.\nGarantia: Garantia legal de 90 dias contra defeito de fabricação; guarde o comprovante.",
       "categoria": "Utilidades",
       "preco": 44.9,
       "precoAntigo": 0,
@@ -1237,7 +1237,7 @@
     {
       "id": "imp99",
       "nome": "Ventilador portátil USB",
-      "descricao": "Mini ventilador portátil recarregável para mesa e viagem.",
+      "descricao": "Mini ventilador portátil recarregável para mesa e viagem.\nCompatibilidade: Confira o modelo do seu aparelho antes de comprar; em caso de dúvida, chame no WhatsApp.\nNa caixa: 1 unidade do produto anunciado.\nGarantia: Garantia legal de 90 dias contra defeito de fabricação; guarde o comprovante.",
       "categoria": "Utilidades",
       "preco": 39.9,
       "precoAntigo": 0,
@@ -1249,7 +1249,7 @@
     {
       "id": "imp100",
       "nome": "Balança digital de cozinha",
-      "descricao": "Balança digital precisa para receitas e dieta.",
+      "descricao": "Balança digital precisa para receitas e dieta.\nCompatibilidade: Confira o modelo do seu aparelho antes de comprar; em caso de dúvida, chame no WhatsApp.\nNa caixa: 1 unidade do produto anunciado.\nGarantia: Garantia legal de 90 dias contra defeito de fabricação; guarde o comprovante.",
       "categoria": "Utilidades",
       "preco": 49.9,
       "precoAntigo": 0,
@@ -1261,7 +1261,7 @@
     {
       "id": "imp101",
       "nome": "Termômetro digital infravermelho",
-      "descricao": "Mede a temperatura sem encostar, rápido e prático.",
+      "descricao": "Mede a temperatura sem encostar, rápido e prático.\nCompatibilidade: Confira o modelo do seu aparelho antes de comprar; em caso de dúvida, chame no WhatsApp.\nNa caixa: 1 unidade do produto anunciado.\nGarantia: Garantia legal de 90 dias contra defeito de fabricação; guarde o comprovante.",
       "categoria": "Utilidades",
       "preco": 69.9,
       "precoAntigo": 0,
@@ -1273,7 +1273,7 @@
     {
       "id": "imp102",
       "nome": "Organizador de cabos",
-      "descricao": "Kit para organizar cabos e carregadores sem bagunça.",
+      "descricao": "Kit para organizar cabos e carregadores sem bagunça.\nCompatibilidade: Confira o modelo do seu aparelho antes de comprar; em caso de dúvida, chame no WhatsApp.\nNa caixa: 1 unidade do produto anunciado.\nGarantia: Garantia legal de 90 dias contra defeito de fabricação; guarde o comprovante.",
       "categoria": "Utilidades",
       "preco": 19.9,
       "precoAntigo": 0,
@@ -1285,7 +1285,7 @@
     {
       "id": "imp103",
       "nome": "Bolsa para acessórios e cabos",
-      "descricao": "Bolsinha para guardar carregador, cabo, fone e power bank.",
+      "descricao": "Bolsinha para guardar carregador, cabo, fone e power bank.\nCompatibilidade: Confira o modelo do seu aparelho antes de comprar; em caso de dúvida, chame no WhatsApp.\nNa caixa: 1 unidade do produto anunciado.\nGarantia: Garantia legal de 90 dias contra defeito de fabricação; guarde o comprovante.",
       "categoria": "Utilidades",
       "preco": 39.9,
       "precoAntigo": 0,
@@ -1297,7 +1297,7 @@
     {
       "id": "imp104",
       "nome": "Chaveiro rastreador Bluetooth",
-      "descricao": "Ajuda a encontrar chaves e mochila pelo celular.",
+      "descricao": "Ajuda a encontrar chaves e mochila pelo celular.\nCompatibilidade: Celulares e aparelhos com Bluetooth.\nNa caixa: 1 unidade do produto anunciado.\nGarantia: Garantia legal de 90 dias contra defeito de fabricação; guarde o comprovante.",
       "categoria": "Utilidades",
       "preco": 49.9,
       "precoAntigo": 0,
@@ -1309,7 +1309,7 @@
     {
       "id": "imp105",
       "nome": "Lâmpada LED inteligente Wi-Fi",
-      "descricao": "Lâmpada que muda de cor e acende pelo aplicativo do celular.",
+      "descricao": "Lâmpada que muda de cor e acende pelo aplicativo do celular.\nCompatibilidade: Wi-Fi de 2,4 GHz e aplicativo no celular.\nNa caixa: 1 unidade do produto anunciado.\nGarantia: Garantia legal de 90 dias contra defeito de fabricação; guarde o comprovante.",
       "categoria": "Utilidades",
       "preco": 59.9,
       "precoAntigo": 0,
@@ -1321,7 +1321,7 @@
     {
       "id": "imp106",
       "nome": "Tomada inteligente Wi-Fi",
-      "descricao": "Liga e desliga aparelhos pelo celular, de onde você estiver.",
+      "descricao": "Liga e desliga aparelhos pelo celular, de onde você estiver.\nCompatibilidade: Wi-Fi de 2,4 GHz e aplicativo no celular.\nNa caixa: 1 unidade do produto anunciado.\nGarantia: Garantia legal de 90 dias contra defeito de fabricação; guarde o comprovante.",
       "categoria": "Utilidades",
       "preco": 69.9,
       "precoAntigo": 0,
