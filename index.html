@@ -7,7 +7,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="versao-loja" content="20261231.2">
+<meta name="versao-loja" content="20261231.3">
 <meta name="description" content="Loja virtual com entrega em Palmeira dos Índios e região. Peça pelo celular e pague no Pix.">
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
@@ -316,7 +316,7 @@ body.modal-aberto{overflow:hidden}
 <div class="modal-fundo" id="modalFundo" onclick="if(event.target===this)fecharModal()">
   <div class="modal" id="modal"></div>
 </div>
-<script src="config.js?v=20261231.2"></script>
+<script src="config.js?v=20261231.3"></script>
 <script>
 "use strict";
 const $=id=>document.getElementById(id);
@@ -967,7 +967,7 @@ function aplicarTema(){
   if(!MODO_PAINEL)document.title=s.nome;
   $("nomeLoja").textContent=s.nome;
   $("horarioLoja").textContent=s.horario||"";
-  const bannerFoto=s.bannerFoto||(slugAtual==="importados"?"importados-assets/banner-felipe-importados.svg?v=20261231.2":"");
+  const bannerFoto=s.bannerFoto||(slugAtual==="importados"?"importados-assets/banner-felipe-importados.svg?v=20261231.3":"");
   const bannerEl=$("bannerLoja");
   if(bannerEl){
     if(bannerFoto){bannerEl.style.backgroundImage=`linear-gradient(100deg,rgba(5,18,13,.88),rgba(5,18,13,.58) 55%,rgba(5,18,13,.08)),url("${bannerFoto}")`;
@@ -976,7 +976,8 @@ function aplicarTema(){
   }
   $("bannerTitulo").textContent=slugAtual==="importados"&&(!s.bannerTitulo||s.bannerTitulo===s.nome)?"Felipe Importados":s.bannerTitulo;
   $("bannerTexto").textContent=slugAtual==="importados"&&(!s.bannerTexto||s.bannerTexto.startsWith("Produtos selecionados"))?"Acessórios e importados com entrega em Palmeira dos Índios e região. Pague no Pix ou na entrega.":s.bannerTexto;
-  $("logoLoja").innerHTML=s.logo?`<img src="${esc(fotoOtimizada(s.logo,160))}" alt="" width="96" height="96" decoding="async">`:"🛍️";
+  const logoTopo=s.logo||(slugAtual==="importados"?"importados-assets/logo-felipe-importados-topo.svg?v=20261231.3":"");
+  $("logoLoja").innerHTML=logoTopo?`<img src="${esc(fotoOtimizada(logoTopo,160))}" alt="Logo ${esc(s.nome)}" width="96" height="96" decoding="async">`:"🛍️";
   const at=$("atendimentoLoja");
   if(at)at.innerHTML=`<div class="item"><b>🕐 Atendimento</b><div class="linhas">
     <span>${esc(s.horario||"Consulte o horário")}</span>
@@ -1030,7 +1031,7 @@ function fotoPadraoImportados(nome){
     [/cartao de memoria/,"cartao-memoria-64gb"],[/ring light/,"ring-light"],
     [/tripe/,"tripe-celular"],[/carregador por inducao/,"carregador-inducao"]];
   const achou=regras.find(([re])=>re.test(n));
-  return achou?"importados-assets/"+achou[1]+".svg?v=20261231.2":"";}
+  return achou?"importados-assets/"+achou[1]+".svg?v=20261231.3":"";}
 function fotoProduto(p,grande,prioridade){
   const foto=p.foto||fotoPadraoImportados(p.nome);
   if(!foto)return esc(p.emoji||"🛍️");
@@ -1579,8 +1580,8 @@ async function salvarProduto(id){
     liberar();}}
 let logoEditando=null;let bannerEditando=null;
 function admLoja(){
-  const s=DB.settings;if(logoEditando===null)logoEditando=s.logo||"";
-  if(bannerEditando===null)bannerEditando=s.bannerFoto||(slugAtual==="importados"?"importados-assets/banner-felipe-importados.svg?v=20261231.2":"");
+  const s=DB.settings;if(logoEditando===null)logoEditando=s.logo||(slugAtual==="importados"?"importados-assets/logo-felipe-importados-topo.svg?v=20261231.3":"");
+  if(bannerEditando===null)bannerEditando=s.bannerFoto||(slugAtual==="importados"?"importados-assets/banner-felipe-importados.svg?v=20261231.3":"");
   $("conteudoAdm").innerHTML=`<div id="msgAdm"></div><div class="cartao"><h3>🏪 Minha loja</h3>
    <p class="mutado"><b>Link da sua loja para divulgar:</b><br>
    <span style="word-break:break-all">${esc(linkLoja(slugAtual))}</span></p>
