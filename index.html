@@ -7,7 +7,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="versao-loja" content="20261230.15">
+<meta name="versao-loja" content="20261231.1">
 <meta name="description" content="Loja virtual com entrega em Palmeira dos Índios e região. Peça pelo celular e pague no Pix.">
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
@@ -316,7 +316,7 @@ body.modal-aberto{overflow:hidden}
 <div class="modal-fundo" id="modalFundo" onclick="if(event.target===this)fecharModal()">
   <div class="modal" id="modal"></div>
 </div>
-<script src="config.js?v=20261230.15"></script>
+<script src="config.js?v=20261231.1"></script>
 <script>
 "use strict";
 const $=id=>document.getElementById(id);
@@ -619,6 +619,33 @@ async function criarLojaAmostra(){
   }
   try{await listarLojas();}catch(e){console.warn(e);}
   return "criada";}
+async function criarMinhaLoja(nomeLoja,slug){
+  /* Loja do próprio dono do sistema: vinculada à conta existente dele
+     (donoUid = uid do superadmin logado). Não cria login novo no Auth
+     nem pede senha temporária. */
+  if(!ehSuper())throw new Error("sem-permissao");
+  slug=slugify(slug||nomeLoja);
+  if(!slug||slug.length<3)throw new Error("slug");
+  const dados=semente(nomeLoja);
+  dados.settings.bannerTitulo=nomeLoja;
+  dados.settings.bannerTexto="Produtos selecionados com entrega em Palmeira dos Índios e região. Pague no Pix ou na entrega.";
+  dados.categories=[{id:"c1",nome:"Geral"}];
+  dados.products=[];dados.coupons=[];
+  if(usaFirebase){
+    const existe=await refLoja(slug).get();
+    if(existe.exists)throw new Error("slug-existe");
+    await refLoja(slug).set({ativa:true,donoUid:usuario.uid,donoEmail:usuario.email,
+      settings:dados.settings,criadoEm:new Date().toISOString()});
+    for(const c of COLECOES)for(const item of dados[c])
+      await refLoja(slug).collection(c).doc(item.id).set(item);
+  }else{
+    const s=sistemaLocal();
+    if(s.lojas[slug])throw new Error("slug-existe");
+    s.lojas[slug]={slug,ativa:true,donoEmail:usuario.email,dados};
+    salvarLocalSistema(s);
+  }
+  await listarLojas();
+  return slug;}
 async function alternarLoja(slug,ativa){
   try{
     if(usaFirebase)await refLoja(slug).update({ativa});
@@ -1315,7 +1342,9 @@ function admSistema(){
     entregue o link da loja e o login do Painel, e pause a loja de quem não pagar.</p>
     <p style="margin-top:10px"><b>Link do Painel (o mesmo para todos os lojistas):</b><br>
     <span style="word-break:break-all">${esc(linkPainel())}</span></p></div>
-   <button class="btn destaque" onclick="novaLoja()">+ Criar acesso de nova loja</button>
+   <button class="btn destaque" onclick="minhaLoja()">+ Criar minha loja (no meu login)</button>
+   <p class="mutado" style="margin-top:8px">Loja sua, vinculada ao seu login de dono do sistema. Não cria login novo nem pede senha.</p>
+   <button class="btn sec" style="margin-top:10px" onclick="novaLoja()">+ Criar acesso de nova loja para um lojista</button>
    ${!lojasSistema.some(l=>l.slug==="amostra")?`<button class="btn sec" style="margin-top:10px"
      onclick="acaoCriarAmostra()">Criar loja de amostra</button>`:""}
    <div style="margin-top:14px">${lojasSistema.map(l=>`<div class="cartao">
@@ -1329,6 +1358,32 @@ function admSistema(){
        <button class="btn ${l.ativa?"perigo":""} pequeno"
          onclick="alternarLoja('${l.slug}',${!l.ativa})">${l.ativa?"Pausar loja":"Reativar loja"}</button>
      </div></div>`).join("")||`<div class="cartao">Nenhuma loja criada ainda.</div>`}</div>`;}
+function minhaLoja(){
+  abrirModal(`<button class="fechar" onclick="fecharModal()">✕</button><h2>Criar minha loja</h2>
+   <p class="mutado">Esta loja fica no seu login de dono do sistema (${esc(usuario.email||"")}). Sem login novo e sem senha temporária.</p>
+   <label>Nome da loja</label><input id="mlNome" placeholder="Ex.: Felipe Importados"
+     oninput="$('mlSlug').value=slugify(this.value)">
+   <label>Final do link da loja</label><input id="mlSlug" placeholder="Ex.: importados">
+   <p class="mutado">O link fica: ${esc(linkLoja(""))}<b>final-do-link</b></p>
+   <div id="mlMsg"></div>
+   <button class="btn" style="margin-top:14px" onclick="salvarMinhaLoja()">Criar minha loja</button>`);}
+async function salvarMinhaLoja(){
+  const nome=$("mlNome").value.trim(),slug=$("mlSlug").value.trim();
+  if(!nome||slugify(slug||nome).length<3){
+    $("mlMsg").innerHTML=`<div class="erro">Preencha o nome e um final de link com 3+ letras.</div>`;return;}
+  $("mlMsg").innerHTML=`<div class="ok">Criando sua loja, só um instante...</div>`;
+  try{
+    const s=await criarMinhaLoja(nome,slug);
+    fecharModal();
+    await abrirPainelDaLoja(s);
+    msgAdm("Sua loja foi criada no seu login! Link para divulgar: "+linkLoja(s));
+  }catch(e){
+    console.error(e);
+    $("mlMsg").innerHTML=`<div class="erro">${e.message==="slug-existe"
+      ?"Já existe uma loja com esse final de link. Escolha outro."
+      :String(e.code||e.message||"").includes("permission")
+      ?"O banco não liberou criar a loja com este login. Confira se você entrou como dono do sistema."
+      :"Não consegui criar. Confira a conexão e tente de novo."}</div>`;}}
 function novaLoja(){
   abrirModal(`<button class="fechar" onclick="fecharModal()">✕</button><h2>Nova loja de lojista</h2>
    <label>Nome da loja</label><input id="nlNome" placeholder="Ex.: Bijuterias da Maria"
